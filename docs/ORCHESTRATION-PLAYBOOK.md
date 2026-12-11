@@ -1,7 +1,8 @@
 # Claude Code Orchestration Playbook
 
-One Opus 5.5 orchestrator plans the work as slices and judges what comes back. Sonnet 5.5 threads do the
-coding, one slice each. A fresh reviewer session checks the combined result only after every thread has finished.
+One Opus 5.5 orchestrator plans the work as slices, tasks and subtasks, and judges what comes back. Every
+subtask and every task runs in its own fresh Sonnet 5.5 session: subtask sessions make the changes, and a
+task session checks them and commits them together. A fresh reviewer session checks the combined result only after every slice has passed.
 A human steps in only where the risk tier says to.
 
 This playbook runs inside the EAP contract. The kernel's limits still apply: no sub-agents unless
@@ -18,26 +19,39 @@ reviewer model is only a default.
 
 | Role | Model | Does | Never does |
 |---|---|---|---|
-| Orchestrator | Opus 5.5 | Splits the request into slices, and each slice into tasks and subtasks; starts one thread per slice; checks each slice against its definition of done; sends unfinished work back | Writes code |
-| Thread | Sonnet 5.5 | Builds one slice task by task, ticks off subtasks, writes the tests, shows real command output for each task and for the slice | Works outside its slice's scope |
-| Reviewer | Opus 5.5, fresh session | Reviews the full change after all threads finish, with no context from the sessions that wrote it | Reviews its own work |
+| Orchestrator | Opus 5.5 | Splits the request into slices, tasks and subtasks; owns each slice and its branch; starts a fresh session for every subtask and every task; runs each slice's done commands; sends unfinished work back | Writes code |
+| Subtask session | Sonnet 5.5, fresh per subtask | Does one subtask: one concrete change plus its test, with real output from its own check | Touches anything outside its subtask, or commits as a finished task |
+| Task session | Sonnet 5.5, fresh per task, after its subtasks | Checks the subtasks fit together, fixes only the joins between them, runs the task's verify command, makes the task's one commit | Builds new behaviour the subtasks didn't cover |
+| Reviewer | Opus 5.5, fresh session | Reviews the full change after all slices pass, with no context from the sessions that wrote it | Reviews its own work |
 | Human | You or your team | Approves by risk tier, owns anything that can't be undone | Reads every diff line by line |
 
-In EAP terms, the orchestrator runs with `agents=3` at most. A plan with more than three independent
-slices runs them in waves of three.
+In EAP terms, the orchestrator runs with `agents=3` at most: no more than three Sonnet sessions run at
+once, whatever their level. Sessions are short and run in waves. Subtasks of one task run in order unless
+the plan marks them independent, and different slices' work can run side by side.
+
+**Why a fresh session for every subtask and task:** each session starts with only its brief, so a
+mistake can't carry over from one step to the next. Each piece of work is also small enough to be judged
+from its own output. In return there are more sessions to start and more briefs to write, so keep each
+brief short and point it at the slice notes file (see
+[Explore with a subagent](#navigating-big-repos-without-slow-indexes)) instead of letting every session
+explore again.
 
 ---
 
 ## Work breakdown: slices, tasks, subtasks
 
-The orchestrator breaks every request into three levels. Parallelism, ownership and review happen at the
-slice level. Proof happens at the task level. Subtasks are the thread's checklist.
+The orchestrator breaks every request into three levels. Ownership, branches and review happen at the
+slice level. Each task and each subtask gets its own fresh Sonnet session.
 
-| Level | What it is | Size | Owned by | Proof of done |
+| Level | What it is | Size | Runs in | Proof of done |
 |---|---|---|---|---|
-| **Slice** | One feature or block of work that delivers working behaviour end to end, cutting through every layer it needs (UI → API → service → DB) | Fits one thread session; one Redmine issue or sub-issue | One thread | Slice definition of done: the observable behaviour plus the commands that prove it, run after the last task |
-| **Task** | One step inside the slice that leaves the code building and its tests green | One commit | The slice's thread, in order | Its own verify command (a scoped test or lint run) with real output |
-| **Subtask** | A concrete action inside a task: edit this file, add this test case, wire this endpoint | Minutes | The slice's thread | Ticked off in the thread's report; no separate command |
+| **Slice** | One feature or block of work that delivers working behaviour end to end, cutting through every layer it needs (UI → API → service → DB) | One Redmine issue or sub-issue; one branch | No session of its own: the orchestrator owns it | Slice definition of done: the observable behaviour plus the commands that prove it, run by the orchestrator after the last task commits |
+| **Task** | One step inside the slice that leaves the code building and its tests green | One commit | Its own fresh Sonnet session, started after all its subtasks pass | Its own verify command (a scoped test or lint run) with real output, then the commit |
+| **Subtask** | A concrete action inside a task: edit this file, add this test case, wire this endpoint | Minutes; one or two files | Its own fresh Sonnet session | Its own check (the one test it added, or a compile or lint of the files it touched) with real output; leaves a `wip` commit on the slice branch |
+
+**The flow of one task:** subtask session 1 → subtask session 2 → … (each leaves a `wip` commit) → task
+session (verifies, fixes only the joins, squashes the `wip` commits into the task's single commit) →
+orchestrator check → the next task.
 
 **How to cut slices**
 
@@ -46,6 +60,8 @@ slice level. Proof happens at the task level. Subtasks are the thread's checklis
 - **Independent where possible.** Slices that don't depend on each other run in parallel. A dependency is
   written as `blocked by S1`, and a blocked slice starts only after its blocker passes the orchestrator's
   check.
+- **Subtasks small enough for one session.** A subtask names its files and its one check. If it needs
+  more than one or two files or a second check, split it.
 - **Thin first.** The first slice is a tracer bullet: the narrowest path that works end to end. Later
   slices widen it with more cases, validation and edge handling.
 - **One risk grade per slice.** Each slice gets its own §9 grade. A High or Critical slice (Flyway, auth,
@@ -58,28 +74,34 @@ slice level. Proof happens at the task level. Subtasks are the thread's checklis
 ```text
 Goal: Show an allergy warning when a doctor orders a drug the patient is allergic to.  redmine=55xxx
 
-S1  Allergy check API (tracer bullet)                      risk: Medium   blocked by: —
+S1  Allergy check API (tracer bullet)        risk: Medium   blocked by: —   branch: feature/55xxx-s1
     Done: POST /orders/allergy-check returns the matching allergies; service tests green
-    T1  Add the allergy-match query to the repository
-        - add findActiveAllergiesByPatient(patientId)
-        - repository test: active vs inactive allergies
+    T1  Add the allergy-match query to the repository              [task session]
+        T1.1  add findActiveAllergiesByPatient(patientId)          [subtask session]
+              Check: bin/eap-run mvn -q compile
+        T1.2  repository test: active vs inactive allergies        [subtask session]
+              Check: bin/eap-run mvn -q test -Dtest=AllergyRepositoryTest
         Verify: bin/eap-run mvn -q test -Dtest=AllergyRepositoryTest
-    T2  Expose the check endpoint
-        - service method matchAllergies(order)
-        - controller + DTO
-        - controller test: match, no match, unknown patient
+    T2  Expose the check endpoint                                  [task session]
+        T2.1  service method matchAllergies(order) + its test      [subtask session]
+              Check: bin/eap-run mvn -q test -Dtest=AllergyMatchServiceTest
+        T2.2  controller + DTO                                     [subtask session]
+              Check: bin/eap-run mvn -q compile
+        T2.3  controller test: match, no match, unknown patient    [subtask session]
+              Check: bin/eap-run mvn -q test -Dtest=AllergyCheckControllerTest
         Verify: bin/eap-run mvn -q test -Dtest=AllergyCheck*
 
-S2  Warning dialog on order entry                          risk: Low      blocked by: S1
+S2  Warning dialog on order entry           risk: Low      blocked by: S1  branch: feature/55xxx-s2
     Done: ordering an allergen shows the dialog; override needs a reason; UI tests green
-    T1  Call the check API from the order form
-        - add the API constant and service call
-        - unit test with a mocked response
+    T1  Call the check API from the order form                     [task session]
+        T1.1  API constant and service call + unit test (mocked)   [subtask session]
+              Check: bin/eap-run npx ng test --include=**/order-entry/**
         Verify: bin/eap-run npx ng test --include=**/order-entry/**
-    T2  Warning dialog with override reason
-        - dialog component (PrimeNG)
-        - block save until a reason is entered
-        - component test: shows, blocks, overrides
+    T2  Warning dialog with override reason                        [task session]
+        T2.1  dialog component (PrimeNG)                           [subtask session]
+        T2.2  block save until a reason is entered                 [subtask session]
+        T2.3  component test: shows, blocks, overrides             [subtask session]
+              Check (each): bin/eap-run npx ng test --include=**/allergy-warning/**
         Verify: bin/eap-run npx ng test --include=**/allergy-warning/**
 
 S3  Audit the override                                     risk: High     blocked by: S1
@@ -146,53 +168,63 @@ bin/eap-run npm run lint || exit 2
 ## Running a change
 
 You talk only to the orchestrator. The work doesn't reach the reviewer until every slice has passed the
-orchestrator's check. Unfinished work goes back to its slice's thread. Confirmed review findings go back
-to the orchestrator as new fix tasks inside the slice they belong to.
+orchestrator's check. Unfinished work goes back to a new session at the same level, with a gap list.
+Confirmed review findings go back to the orchestrator as new fix tasks inside the slice they belong to.
 
 1. **Brief the orchestrator (Opus 5.5).** Give it the goal, the constraints and what done looks like for
    the whole change. Pass EAP keys where they apply: `redmine=`, `branch=`, `target=`, `agents=`. Use the
    brief template below.
 2. **The orchestrator plans.** It emits the §12 analysis blocks, then breaks the work into slices, tasks
    and subtasks (see [Work breakdown](#work-breakdown-slices-tasks-subtasks)). Each slice gets a scope, its
-   files, a slice definition of done, its dependencies and its own §9 grade. Each task gets its subtasks
-   and an exact verify command.
+   files, a branch, a slice definition of done, its dependencies and its own §9 grade. Each task gets an
+   exact verify command, and each subtask its files and one check.
 3. **It stops on High or Critical slices.** DB/Flyway, permissions, auth, billing/financial or patient
-   data, and application-scope slices need approval before their thread starts, as the HITL matrix says.
-   Low and Medium slices can go ahead meanwhile.
-4. **The orchestrator starts threads (Sonnet 5.5).** One session per slice, at most three in parallel,
-   and only for slices whose blockers have passed.
-5. **Threads build and verify, task by task.** A thread works through its tasks in order. It ticks off
-   the subtasks, runs the task's verify command and commits once it's green. After the last task it runs
-   the slice's done commands and pastes the real output. Hooks send a thread back on any lint or test
-   failure.
-6. **The orchestrator checks each slice.** It compares the output with the slice's definition of done
-   and with each task's verify result. Anything missing or unproven goes back to the same thread as a gap
-   list that names the task.
-7. **When all slices pass, it hands off to review.** The orchestrator opens the MR and starts a fresh
+   data, and application-scope slices need approval before any of their sessions start, as the HITL
+   matrix says. Low and Medium slices can go ahead meanwhile.
+4. **Subtask sessions (Sonnet 5.5), one per subtask.** For each task, the orchestrator starts a fresh
+   session per subtask with the subtask brief, in order unless they're marked independent, and never more
+   than three sessions at once. Each session makes its change and test, runs its check, and leaves a `wip`
+   commit. Hooks send it back on any lint or test failure.
+5. **The orchestrator checks each subtask.** It compares the output with the subtask's check. A failed or
+   unproven subtask goes to a new subtask session with a gap list.
+6. **Task session (Sonnet 5.5), one per task.** When all of a task's subtasks pass, the orchestrator
+   starts a fresh task session with the task brief. It reads the task's `wip` commits, fixes only the
+   joins between them, runs the task's verify command, and squashes the `wip` commits into one task
+   commit. If verify fails for a reason beyond a join, it reports and doesn't build: the orchestrator adds
+   a subtask instead.
+7. **The orchestrator checks each slice.** After the slice's last task commits, it runs the slice's done
+   commands and compares the result with the slice's definition of done. A gap becomes a new task or
+   subtask in that slice.
+8. **When all slices pass, it hands off to review.** The orchestrator opens the MR and starts a fresh
    reviewer session (see [Review after completion](#review-after-completion)).
-8. **Reviewer findings loop back.** The orchestrator turns each confirmed finding into a fix task, adds
-   it to the slice it belongs to (or a new fix slice when it crosses slices), and sends it to a thread. It
-   then asks the reviewer to review again.
-9. **Human gate by risk tier, then merge.** CI auto-fix handles failing checks. Low-risk MRs can
+9. **Reviewer findings loop back.** The orchestrator turns each confirmed finding into a fix task with
+   its subtasks, adds it to the slice it belongs to (or a new fix slice when it crosses slices), and runs
+   it through steps 4–6 in fresh sessions. It then asks the reviewer to review again.
+10. **Human gate by risk tier, then merge.** CI auto-fix handles failing checks. Low-risk MRs can
    auto-merge once checks are green.
 
 ---
 
-## Thread rules
+## Session rules
 
-A thread's work counts as done when there is proof, not when the thread says so. On long runs a model
-makes many small decisions. Clear pass-or-fail checkpoints catch a wrong one faster than reading the full
-diff.
+A session's work counts as done when there is proof, not when the session says so. On long runs a model
+makes many small decisions. Short sessions with clear pass-or-fail checks catch a wrong one faster than
+reading the full diff.
 
-- **One slice, one scope.** A thread touches only the files and behaviour in its slice brief. If it finds
-  work outside that scope, it reports it to the orchestrator and doesn't do it (contract §3d, scope
-  drift).
-- **Tasks in order, each one green.** A thread doesn't start the next task until the current task's
-  verify command passes and the task is committed. A subtask it can't finish is reported, not skipped.
-- **Tests ship with the code.** Every task adds or updates tests that would fail without the change.
-- **Show real output.** The final message lists each task with its ticked subtasks and pastes the real
-  output of every verify command and of the slice's done commands (through `eap-run`), not a summary.
-- **No overrides.** It never skips, disables or weakens a test or hook to get to green.
+- **One session, one unit.** A subtask session does exactly one subtask. A task session handles exactly
+  one task. Neither picks up the next one; the orchestrator starts a fresh session for it.
+- **Stay in scope.** A session touches only the files in its brief. If it finds work outside that scope,
+  it reports it to the orchestrator and doesn't do it (contract §3d, scope drift).
+- **Task sessions don't build.** A task session fixes only the joins between its subtasks: imports,
+  wiring, names, a conflicting edit. Missing behaviour goes back to the orchestrator as a new subtask.
+- **In order, each one green.** The next subtask starts only after the current one's check passes. The
+  next task starts only after the current task's verify passes and its commit is made.
+- **Tests ship with the code.** Every task adds or updates tests that would fail without the change,
+  written by one of its subtasks.
+- **Show real output.** A subtask session pastes the real output of its check. A task session pastes the
+  real output of the task's verify command and the commit hash. Both run commands through `eap-run`, and
+  neither gives a summary in place of output.
+- **No overrides.** No session skips, disables or weakens a test or hook to get to green.
 - **Stop and report when blocked.** It doesn't guess about missing secrets, unclear requirements or
   anything a deny rule blocks.
 
@@ -217,7 +249,7 @@ would miss.
 - Each finding comes with the file, the line and a failure scenario
 
 **Confirm before fixing.** A second check, either another fresh session or a subagent, confirms each
-reported bug, so threads don't spend time on false alarms. The orchestrator turns confirmed findings into
+reported bug, so sessions don't spend time on false alarms. The orchestrator turns confirmed findings into
 fix tasks.
 
 ### Human review by risk tier
@@ -229,7 +261,7 @@ fix tasks.
 | Risky: auth, permissions, billing/financial, patient data, DB/Flyway, infrastructure, anything irreversible | High–Critical | 2 | After both approve |
 
 The tiers come from the talk, and the risk column ties them to contract §9. The MR takes the highest
-tier of any slice in it. High and Critical slices also need approval **before** their thread starts
+tier of any slice in it. High and Critical slices also need approval **before** any of their sessions start
 (step 3), not only at merge.
 
 ---
@@ -250,40 +282,52 @@ Keys: redmine=[id] branch=[name] target=[dev|stable]
 1. Output the §12 analysis blocks.
 2. Break the goal into vertical slices (each one a feature or block of work), each slice into tasks
    (one commit each), and each task into subtasks. For each slice give the scope, the files, the
-   definition of done with exact commands, its blockers and its §9 risk. For each task give its subtasks
-   and an exact verify command.
+   definition of done with exact commands, its branch, its blockers and its §9 risk. For each task give
+   an exact verify command. For each subtask give its files and its one check.
 3. Show me the breakdown. Stop for approval on any High or Critical slice; the others may start.
-4. Start one Sonnet 5.5 thread per slice using the slice brief, at most three in parallel, only once a
-   slice's blockers have passed.
-5. Check each slice against its definition of done and each task's verify output. Send back anything
-   that lacks real command output or misses a criterion, with a gap list that names the task.
-6. When every slice passes, open the MR and start a fresh reviewer session using the reviewer brief.
-7. Turn confirmed review findings into fix tasks in the slice they belong to, then ask for another
-   review.
-8. Report to me: MR link, risk tier (the highest slice), open questions, and the §13 Execution Summary.
+4. For each task, start a fresh Sonnet 5.5 session per subtask using the subtask brief, in order unless
+   marked independent. Never run more than three sessions at once. Start a slice only once its blockers
+   have passed.
+5. Check each subtask's output against its check. Send a failed or unproven one to a new subtask
+   session with a gap list.
+6. When all of a task's subtasks pass, start a fresh Sonnet 5.5 session for the task using the task
+   brief. Check its verify output and commit.
+7. After a slice's last task, run the slice done commands yourself and compare with its definition of
+   done. Turn any gap into a new task or subtask.
+8. When every slice passes, open the MR and start a fresh reviewer session using the reviewer brief.
+9. Turn confirmed review findings into fix tasks with subtasks in the slice they belong to, run them
+   the same way, then ask for another review.
+10. Report to me: MR link, risk tier (the highest slice), open questions, and the §13 Execution Summary.
 ```
 
-### Slice brief for a thread (Sonnet 5.5)
+### Subtask brief (fresh Sonnet 5.5 session per subtask)
 
 ```text
-Slice: [S#: name, the feature or block of work]
-Scope: [files/areas]; do not change anything outside it.
-Slice done means: [observable behaviour]
-Slice done commands: [exact commands, run through bin/eap-run]
+Subtask: [S#/T#.#: one concrete change]
+Part of: [slice name] > [task name]   Branch: [slice branch]
+Context: [slice notes file]; earlier subtasks of this task: [their wip commits]
+Files: [the one or two files]; do not change anything else.
+Check: [exact command, run through bin/eap-run]
 
-Tasks (do them in order; commit each one when its verify is green):
-T1 [task]
-   - [subtask]
-   - [subtask]
-   Verify: [exact command]
-T2 [task]
-   - [subtask]
-   Verify: [exact command]
+Make the change and its test. The test must fail without your change.
+Run the check, then commit as: wip(S#/T#.#): [subtask]
+Finish by pasting the real output of the check and the commit hash.
+Do only this subtask. If blocked, stop and report. Never skip or weaken a test or hook.
+```
 
-Write or update tests that fail without your change.
-Finish with each task, its ticked subtasks and the real output of its verify command, then the real
-output of the slice done commands.
-If blocked, stop and report which task and subtask. Never skip or weaken a test or hook.
+### Task brief (fresh Sonnet 5.5 session per task, after its subtasks pass)
+
+```text
+Task: [S#/T#: name]
+Part of: [slice name]   Branch: [slice branch]
+Subtask commits: [wip commit hashes for T#.1 … T#.n]
+Scope: the files those commits touched; do not change anything else.
+Verify: [exact command, run through bin/eap-run]
+
+Read the subtask commits. Fix only the joins between them (imports, wiring, names, conflicting edits).
+Do not add new behaviour; if verify fails for a reason beyond a join, stop and report what is missing.
+When verify is green, squash the wip commits into one commit: [type]([scope]): [task]
+Finish by pasting the real output of verify and the commit hash.
 ```
 
 ### Reviewer brief (fresh session, after all slices pass)
@@ -309,7 +353,9 @@ Recommend a risk tier: docs / ordinary / risky.
 - [ ] The brief gives a testable definition of done
 - [ ] Work cut into vertical slices, each with tasks, subtasks and a slice definition of done
 - [ ] Every slice graded for §9 risk, with approval taken first for High or Critical slices
-- [ ] Every task has real verify output, and every slice has real done-command output
+- [ ] Every subtask and every task ran in its own fresh Sonnet session
+- [ ] Every subtask has real check output, every task has real verify output and one commit, and every
+      slice has real done-command output
 - [ ] Reviewer started only after all slices passed
 - [ ] Findings confirmed before they become fix tasks
 - [ ] Human review matches the risk tier
@@ -360,7 +406,7 @@ noise to work through. EAP's own layers (meter, governor, checkpoints, MCP profi
 
 ### Match the model to the job
 
-- This playbook already does this: Opus 5.5 for planning and judgment, Sonnet 5.5 for the slice threads.
+- This playbook already does this: Opus 5.5 for planning and judgment, Sonnet 5.5 for the short task and subtask sessions.
 - Send noisy jobs, such as log review or mapping a subsystem, to a subagent defined with `model: haiku`
   or `model: sonnet`. Only its summary comes back into the main session. Light EAP commands already route
   through command frontmatter `model:`.
@@ -392,7 +438,7 @@ commit.
 **Turn on LSP for symbol work.** It gives exact answers where grep guesses. In CircleCI's test on
 vuejs/core (about 149K lines of TypeScript), LSP cut tool-output tokens by about a third. With Sonnet,
 cost fell 14% and time fell 34%. Sonnet with grep alone missed some references; with LSP it found all of
-them. That matters here because the threads run on Sonnet. Our stacks are TypeScript (Angular WAPP) and
+them. That matters here because the task and subtask sessions run on Sonnet. Our stacks are TypeScript (Angular WAPP) and
 Java (Spring services):
 
 ```bash
@@ -406,7 +452,7 @@ Install the Java plugin the same way. Add one line to the repo's CLAUDE.md: grap
 for symbol navigation, grep for literal text.
 
 **Explore with a subagent.** For a new area, have a cheap read-only subagent map it into a notes file
-once. The orchestrator and threads then start from that file instead of each exploring the same code
+once. The orchestrator and every task and subtask session then start from that file instead of each exploring the same code
 again.
 
 ---
