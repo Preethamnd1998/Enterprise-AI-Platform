@@ -131,6 +131,10 @@ shared/
 │   ├── crisp.md            # CRISP prompt framework (Context·Role·Intent·Scope·Precision)
 │   └── prompt-quality.md   # §16 Prompt Quality Assessment (lazy-loaded)
 │
+├── playbooks/              # How-to-run playbooks (shipped in the plugin bundle as ai-platform/playbooks/)
+│   ├── README.md           # Index
+│   └── orchestration-playbook.md # Orchestrator + worker sessions, run state, gates, multi-repo branches
+│
 ├── templates/              # Per-repo templates (installed to .ai/ in consuming repos)
 │   ├── pre-flight.md       # Pre-flight check block format (6 signals)
 │   ├── coverage.yml        # Coverage gate configuration template

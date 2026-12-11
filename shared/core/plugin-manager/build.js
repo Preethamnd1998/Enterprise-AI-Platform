@@ -44,7 +44,7 @@ function copyShared(ctx, out, { commands = true, skills = true } = {}) {
 function copyBundle(ctx, out) {
   const sh = path.join(ctx.repoRoot, "shared");
   const b = path.join(out, "ai-platform");
-  for (const d of ["standards", "rules", "prompts", "knowledge", "templates", "schemas"]) {
+  for (const d of ["standards", "rules", "prompts", "knowledge", "templates", "schemas", "playbooks"]) {
     if (fs.existsSync(path.join(sh, d))) copyDir(path.join(sh, d), path.join(b, d));
   }
   copyDir(path.join(sh, "commands"), path.join(b, "commands")); // engines + every command, for cross-references
@@ -60,14 +60,14 @@ function copyBundle(ctx, out) {
 const REF_RULES = [
   [/~\/\.claude\/standards\//g, "ai-platform/standards/"],
   [/\.github\/ai-platform\/shared\//g, "ai-platform/"],
-  [/\.github\/ai-platform\/(standards|rules|prompts|commands|knowledge|templates|schemas)(?=[\/\s`'")]|$)/g, "ai-platform/$1"],
+  [/\.github\/ai-platform\/(standards|rules|prompts|commands|knowledge|templates|schemas|playbooks)(?=[\/\s`'")]|$)/g, "ai-platform/$1"],
   [/\.opencode\/ai-platform\/shared\/commands\//g, "ai-platform/commands/"],
   [/\.opencode\/ai-platform\/standards\//g, "ai-platform/standards/"],
   [/\.opencode\/ai-platform\/shared\/prompts\//g, "ai-platform/prompts/"],
   [/\.opencode\/ai-platform\/shared\/contract\.md/g, "ai-platform/contract.md"],
   [/~\/\.claude\/skills\//g, "skills/"],
   [/~\/\.claude\/commands\//g, "commands/"],
-  [/shared\/(standards|rules|prompts|commands|knowledge|templates|schemas)(?=[\/\s`'")]|$)/g, "ai-platform/$1"],
+  [/shared\/(standards|rules|prompts|commands|knowledge|templates|schemas|playbooks)(?=[\/\s`'")]|$)/g, "ai-platform/$1"],
   [/shared\/contract\.md/g, "ai-platform/contract.md"],
   [/shared\/company-profile\.md/g, "ai-platform/company-profile.md"],
   [/shared\/skills\//g, "skills/"],

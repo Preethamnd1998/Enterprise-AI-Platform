@@ -11,7 +11,7 @@ affected repository → each repository's own commits → one merge request (MR)
 coordinated feature completion.
 
 This playbook runs inside the EAP contract. The kernel's limits still apply: no sub-agents unless
-`agents=N`, at most 3 at once. §9 and the [HITL matrix](hitl-matrix.md) decide when a run stops for
+`agents=N`, at most 3 at once. §9 and the [HITL matrix](../../docs/hitl-matrix.md) decide when a run stops for
 approval, and §7–§8 define "done". Branch names, base branches and MR types follow the org branching
 SOP (bundled mode). Where the SOP and this playbook disagree, the SOP wins; see
 [Open conflicts](#open-conflicts).
@@ -464,7 +464,7 @@ only, so check the exact syntax against the Claude Code docs.
    registries), API keys as network secrets, and a setup script.
 6. **Add `.eap/orchestration.yaml`** and put `.eap/runs/` in `.gitignore`.
 7. **Confirm CI and the security tools cover what you care about.** If CI doesn't test it, nothing here
-   catches it. See [coverage-gate.md](coverage-gate.md).
+   catches it. See [coverage-gate.md](../../docs/coverage-gate.md).
 
 ```json
 {
@@ -602,7 +602,7 @@ it gets stuck.
 Most wasted tokens come from three things: context that gets sent again each turn, a cache that keeps
 getting broken, and noisy tool output. The run state already removes the biggest repeat cost, which is
 every session exploring the same code. EAP's own layers (meter, governor, checkpoints, MCP profiles) are
-described in [CONTEXT-OPTIMIZATION.md](CONTEXT-OPTIMIZATION.md).
+described in [CONTEXT-OPTIMIZATION.md](../../docs/CONTEXT-OPTIMIZATION.md).
 
 ### Keep the prompt cache warm
 
@@ -725,5 +725,5 @@ These need a decision outside this playbook. Until then, the SOP wins.
 - *Code retrieval: grep, RAG, or both?*
 - *Claude Code token optimization* (the `.claudeignore` correction)
 - Org branching SOP, bundled mode (`lths-sandbox/.agent/agents/release-flow/BRANCHING-SOP-BRIEF.md`)
-- EAP: [contract](../shared/contract.md) §3, §7–§9, §12–§13 · [HITL matrix](hitl-matrix.md) ·
-  [CONTEXT-OPTIMIZATION](CONTEXT-OPTIMIZATION.md)
+- EAP: [contract](../contract.md) §3, §7–§9, §12–§13 · [HITL matrix](../../docs/hitl-matrix.md) ·
+  [CONTEXT-OPTIMIZATION](../../docs/CONTEXT-OPTIMIZATION.md)
