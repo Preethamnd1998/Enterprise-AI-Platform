@@ -1,7 +1,7 @@
 # Claude Code Orchestration Playbook
 
-One Opus 5.5 orchestrator plans the work and judges what comes back. Sonnet 5.5 threads do the coding,
-one task each. A fresh reviewer session checks the combined result only after every thread has finished.
+One Opus 5.5 orchestrator plans the work as slices and judges what comes back. Sonnet 5.5 threads do the
+coding, one slice each. A fresh reviewer session checks the combined result only after every thread has finished.
 A human steps in only where the risk tier says to.
 
 This playbook runs inside the EAP contract. The kernel's limits still apply: no sub-agents unless
@@ -18,13 +18,74 @@ reviewer model is only a default.
 
 | Role | Model | Does | Never does |
 |---|---|---|---|
-| Orchestrator | Opus 5.5 | Splits the request into tasks, starts one thread per task, checks each result against its definition of done, sends unfinished work back | Writes code |
-| Thread | Sonnet 5.5 | Builds one task, writes its tests, shows real command output | Works outside its task's scope |
+| Orchestrator | Opus 5.5 | Splits the request into slices, and each slice into tasks and subtasks; starts one thread per slice; checks each slice against its definition of done; sends unfinished work back | Writes code |
+| Thread | Sonnet 5.5 | Builds one slice task by task, ticks off subtasks, writes the tests, shows real command output for each task and for the slice | Works outside its slice's scope |
 | Reviewer | Opus 5.5, fresh session | Reviews the full change after all threads finish, with no context from the sessions that wrote it | Reviews its own work |
 | Human | You or your team | Approves by risk tier, owns anything that can't be undone | Reads every diff line by line |
 
-In EAP terms, the orchestrator runs with `agents=3` at most. A plan with more than three independent tasks
-runs them in waves of three.
+In EAP terms, the orchestrator runs with `agents=3` at most. A plan with more than three independent
+slices runs them in waves of three.
+
+---
+
+## Work breakdown: slices, tasks, subtasks
+
+The orchestrator breaks every request into three levels. Parallelism, ownership and review happen at the
+slice level. Proof happens at the task level. Subtasks are the thread's checklist.
+
+| Level | What it is | Size | Owned by | Proof of done |
+|---|---|---|---|---|
+| **Slice** | One feature or block of work that delivers working behaviour end to end, cutting through every layer it needs (UI → API → service → DB) | Fits one thread session; one Redmine issue or sub-issue | One thread | Slice definition of done: the observable behaviour plus the commands that prove it, run after the last task |
+| **Task** | One step inside the slice that leaves the code building and its tests green | One commit | The slice's thread, in order | Its own verify command (a scoped test or lint run) with real output |
+| **Subtask** | A concrete action inside a task: edit this file, add this test case, wire this endpoint | Minutes | The slice's thread | Ticked off in the thread's report; no separate command |
+
+**How to cut slices**
+
+- **Vertical, not horizontal.** "Allergy alert on order entry" is a slice. "All the DTOs" is not, because
+  it can't be tested or demoed alone.
+- **Independent where possible.** Slices that don't depend on each other run in parallel. A dependency is
+  written as `blocked by S1`, and a blocked slice starts only after its blocker passes the orchestrator's
+  check.
+- **Thin first.** The first slice is a tracer bullet: the narrowest path that works end to end. Later
+  slices widen it with more cases, validation and edge handling.
+- **One risk grade per slice.** Each slice gets its own §9 grade. A High or Critical slice (Flyway, auth,
+  billing, patient data) is cut as its own slice, so its approval doesn't hold up the low-risk ones.
+- **Tests inside the slice.** Each task carries the tests that prove it. There is no separate "testing
+  slice".
+
+**Example breakdown**
+
+```text
+Goal: Show an allergy warning when a doctor orders a drug the patient is allergic to.  redmine=55xxx
+
+S1  Allergy check API (tracer bullet)                      risk: Medium   blocked by: —
+    Done: POST /orders/allergy-check returns the matching allergies; service tests green
+    T1  Add the allergy-match query to the repository
+        - add findActiveAllergiesByPatient(patientId)
+        - repository test: active vs inactive allergies
+        Verify: bin/eap-run mvn -q test -Dtest=AllergyRepositoryTest
+    T2  Expose the check endpoint
+        - service method matchAllergies(order)
+        - controller + DTO
+        - controller test: match, no match, unknown patient
+        Verify: bin/eap-run mvn -q test -Dtest=AllergyCheck*
+
+S2  Warning dialog on order entry                          risk: Low      blocked by: S1
+    Done: ordering an allergen shows the dialog; override needs a reason; UI tests green
+    T1  Call the check API from the order form
+        - add the API constant and service call
+        - unit test with a mocked response
+        Verify: bin/eap-run npx ng test --include=**/order-entry/**
+    T2  Warning dialog with override reason
+        - dialog component (PrimeNG)
+        - block save until a reason is entered
+        - component test: shows, blocks, overrides
+        Verify: bin/eap-run npx ng test --include=**/allergy-warning/**
+
+S3  Audit the override                                     risk: High     blocked by: S1
+    Done: every override is stored with user, time and reason; approved before start
+    ...
+```
 
 ---
 
@@ -82,30 +143,36 @@ bin/eap-run npm run lint || exit 2
 
 ---
 
-## Running a task
+## Running a change
 
-You talk only to the orchestrator. The work doesn't reach the reviewer until every thread has passed the
-orchestrator's check. Unfinished work goes back to its thread. Confirmed review findings go back to the
-orchestrator as new fix tasks.
+You talk only to the orchestrator. The work doesn't reach the reviewer until every slice has passed the
+orchestrator's check. Unfinished work goes back to its slice's thread. Confirmed review findings go back
+to the orchestrator as new fix tasks inside the slice they belong to.
 
 1. **Brief the orchestrator (Opus 5.5).** Give it the goal, the constraints and what done looks like for
    the whole change. Pass EAP keys where they apply: `redmine=`, `branch=`, `target=`, `agents=`. Use the
    brief template below.
-2. **The orchestrator plans.** It emits the §12 analysis blocks, then breaks the work into small tasks
-   that can each be tested on their own. For each task it writes the scope, the files, and a definition of
-   done with the exact test commands. It notes which tasks depend on others and grades the §9 risk.
-3. **It stops on High or Critical risk.** DB/Flyway, permissions, auth, billing/financial or patient data,
-   and application-scope changes need approval before any thread starts, as the HITL matrix says.
-4. **The orchestrator starts threads (Sonnet 5.5).** One session per task, at most three in parallel, and
-   only for tasks that don't depend on each other.
-5. **Threads build and verify.** Each thread writes its code and tests and pastes the real command output.
-   Hooks send a thread back on any lint or test failure.
-6. **The orchestrator checks each result.** It compares the output with that task's definition of done.
-   Anything missing or unproven goes back to the same thread with a specific gap list.
-7. **When all tasks pass, it hands off to review.** The orchestrator opens the MR and starts a fresh
+2. **The orchestrator plans.** It emits the §12 analysis blocks, then breaks the work into slices, tasks
+   and subtasks (see [Work breakdown](#work-breakdown-slices-tasks-subtasks)). Each slice gets a scope, its
+   files, a slice definition of done, its dependencies and its own §9 grade. Each task gets its subtasks
+   and an exact verify command.
+3. **It stops on High or Critical slices.** DB/Flyway, permissions, auth, billing/financial or patient
+   data, and application-scope slices need approval before their thread starts, as the HITL matrix says.
+   Low and Medium slices can go ahead meanwhile.
+4. **The orchestrator starts threads (Sonnet 5.5).** One session per slice, at most three in parallel,
+   and only for slices whose blockers have passed.
+5. **Threads build and verify, task by task.** A thread works through its tasks in order. It ticks off
+   the subtasks, runs the task's verify command and commits once it's green. After the last task it runs
+   the slice's done commands and pastes the real output. Hooks send a thread back on any lint or test
+   failure.
+6. **The orchestrator checks each slice.** It compares the output with the slice's definition of done
+   and with each task's verify result. Anything missing or unproven goes back to the same thread as a gap
+   list that names the task.
+7. **When all slices pass, it hands off to review.** The orchestrator opens the MR and starts a fresh
    reviewer session (see [Review after completion](#review-after-completion)).
-8. **Reviewer findings loop back.** The orchestrator turns each confirmed finding into a fix task for a
-   thread, then asks the reviewer to review again.
+8. **Reviewer findings loop back.** The orchestrator turns each confirmed finding into a fix task, adds
+   it to the slice it belongs to (or a new fix slice when it crosses slices), and sends it to a thread. It
+   then asks the reviewer to review again.
 9. **Human gate by risk tier, then merge.** CI auto-fix handles failing checks. Low-risk MRs can
    auto-merge once checks are green.
 
@@ -117,11 +184,14 @@ A thread's work counts as done when there is proof, not when the thread says so.
 makes many small decisions. Clear pass-or-fail checkpoints catch a wrong one faster than reading the full
 diff.
 
-- **One task, one scope.** A thread touches only the files and behaviour in its brief. If it finds work
-  outside that scope, it reports it to the orchestrator and doesn't do it (contract §3d, scope drift).
+- **One slice, one scope.** A thread touches only the files and behaviour in its slice brief. If it finds
+  work outside that scope, it reports it to the orchestrator and doesn't do it (contract §3d, scope
+  drift).
+- **Tasks in order, each one green.** A thread doesn't start the next task until the current task's
+  verify command passes and the task is committed. A subtask it can't finish is reported, not skipped.
 - **Tests ship with the code.** Every task adds or updates tests that would fail without the change.
-- **Show real output.** The final message pastes the actual lint and test output (through `eap-run`), not
-  a summary of it.
+- **Show real output.** The final message lists each task with its ticked subtasks and pastes the real
+  output of every verify command and of the slice's done commands (through `eap-run`), not a summary.
 - **No overrides.** It never skips, disables or weakens a test or hook to get to green.
 - **Stop and report when blocked.** It doesn't guess about missing secrets, unclear requirements or
   anything a deny rule blocks.
@@ -134,15 +204,15 @@ the bad one before review.
 
 ## Review after completion
 
-The reviewer starts only once every thread has passed, and it reviews the whole MR in a fresh session. It
+The reviewer starts only once every slice has passed, and it reviews the whole MR in a fresh session. It
 has none of the context of the sessions that wrote the code, so it can't take their reasoning for
-granted. Reviewing the full change at the end catches problems between tasks that a per-task review would
-miss.
+granted. Reviewing the full change at the end catches problems between slices that a per-slice review
+would miss.
 
 **What the reviewer checks**
 
-- The full MR against the original brief and each task's definition of done
-- Gaps between tasks: interfaces, shared state, migrations, ordering
+- The full MR against the original brief and each slice's definition of done
+- Gaps between slices: interfaces, shared state, migrations, ordering
 - Correctness, security, and code paths that have no test
 - Each finding comes with the file, the line and a failure scenario
 
@@ -158,8 +228,9 @@ fix tasks.
 | Ordinary product changes (UI, business logic, service/API) | Low–Medium | 1 | After approval |
 | Risky: auth, permissions, billing/financial, patient data, DB/Flyway, infrastructure, anything irreversible | High–Critical | 2 | After both approve |
 
-The tiers come from the talk, and the risk column ties them to contract §9. High and Critical changes
-also need the approval **before** any thread starts (step 3), not only at merge.
+The tiers come from the talk, and the risk column ties them to contract §9. The MR takes the highest
+tier of any slice in it. High and Critical slices also need approval **before** their thread starts
+(step 3), not only at merge.
 
 ---
 
@@ -176,34 +247,50 @@ Constraints: [stack limits, files or areas not to touch, deadlines]
 Done means: [observable behaviour + the commands that prove it]
 Keys: redmine=[id] branch=[name] target=[dev|stable]
 
-1. Output the §12 analysis blocks and grade the §9 risk. Stop for approval if it is High or Critical.
-2. Break the goal into small tasks that can each be tested on their own. For each task, give the scope,
-   the files, the definition of done and the exact test commands. Note dependencies.
-3. Start one Sonnet 5.5 thread per task, at most three in parallel.
-4. Check each result against its definition of done. Send back anything that lacks real command output
-   or misses a criterion, with a specific gap list.
-5. When every task passes, open the MR and start a fresh reviewer session using the reviewer brief.
-6. Turn confirmed review findings into fix tasks, then ask for another review.
-7. Report to me: MR link, risk tier, open questions, and the §13 Execution Summary.
+1. Output the §12 analysis blocks.
+2. Break the goal into vertical slices (each one a feature or block of work), each slice into tasks
+   (one commit each), and each task into subtasks. For each slice give the scope, the files, the
+   definition of done with exact commands, its blockers and its §9 risk. For each task give its subtasks
+   and an exact verify command.
+3. Show me the breakdown. Stop for approval on any High or Critical slice; the others may start.
+4. Start one Sonnet 5.5 thread per slice using the slice brief, at most three in parallel, only once a
+   slice's blockers have passed.
+5. Check each slice against its definition of done and each task's verify output. Send back anything
+   that lacks real command output or misses a criterion, with a gap list that names the task.
+6. When every slice passes, open the MR and start a fresh reviewer session using the reviewer brief.
+7. Turn confirmed review findings into fix tasks in the slice they belong to, then ask for another
+   review.
+8. Report to me: MR link, risk tier (the highest slice), open questions, and the §13 Execution Summary.
 ```
 
-### Thread brief (Sonnet 5.5)
+### Slice brief for a thread (Sonnet 5.5)
 
 ```text
-Task: [one task]
+Slice: [S#: name, the feature or block of work]
 Scope: [files/areas]; do not change anything outside it.
-Done means: [criteria]
-Verify with: [exact commands, run through bin/eap-run]
+Slice done means: [observable behaviour]
+Slice done commands: [exact commands, run through bin/eap-run]
+
+Tasks (do them in order; commit each one when its verify is green):
+T1 [task]
+   - [subtask]
+   - [subtask]
+   Verify: [exact command]
+T2 [task]
+   - [subtask]
+   Verify: [exact command]
+
 Write or update tests that fail without your change.
-Finish by pasting the real output of every verify command.
-If blocked, stop and report. Never skip or weaken a test or hook.
+Finish with each task, its ticked subtasks and the real output of its verify command, then the real
+output of the slice done commands.
+If blocked, stop and report which task and subtask. Never skip or weaken a test or hook.
 ```
 
-### Reviewer brief (fresh session, after all threads finish)
+### Reviewer brief (fresh session, after all slices pass)
 
 ```text
-Review MR [link] against this brief: [original goal + done criteria].
-You did not write this code. Check correctness, security, untested paths, and gaps between tasks.
+Review MR [link] against this brief: [original goal + each slice's done criteria].
+You did not write this code. Check correctness, security, untested paths, and gaps between slices.
 For each finding, give the file, the line, a failure scenario and the severity.
 Recommend a risk tier: docs / ordinary / risky.
 ```
@@ -220,9 +307,10 @@ Recommend a risk tier: docs / ordinary / risky.
 ### Every run
 
 - [ ] The brief gives a testable definition of done
-- [ ] §9 risk graded, with approval taken first if it is High or Critical
-- [ ] Every thread result has real command output
-- [ ] Reviewer started only after all threads passed
+- [ ] Work cut into vertical slices, each with tasks, subtasks and a slice definition of done
+- [ ] Every slice graded for §9 risk, with approval taken first for High or Critical slices
+- [ ] Every task has real verify output, and every slice has real done-command output
+- [ ] Reviewer started only after all slices passed
 - [ ] Findings confirmed before they become fix tasks
 - [ ] Human review matches the risk tier
 - [ ] Afterwards, note where you still had to step in, and hand that part over next time
@@ -272,7 +360,7 @@ noise to work through. EAP's own layers (meter, governor, checkpoints, MCP profi
 
 ### Match the model to the job
 
-- This playbook already does this: Opus 5.5 for planning and judgment, Sonnet 5.5 for the threads.
+- This playbook already does this: Opus 5.5 for planning and judgment, Sonnet 5.5 for the slice threads.
 - Send noisy jobs, such as log review or mapping a subsystem, to a subagent defined with `model: haiku`
   or `model: sonnet`. Only its summary comes back into the main session. Light EAP commands already route
   through command frontmatter `model:`.
