@@ -134,7 +134,7 @@ shared/
 ├── playbooks/              # How-to-run playbooks (shipped in the plugin bundle as ai-platform/playbooks/)
 │   ├── README.md           # Index
 │   ├── orchestration-playbook.md # Orchestrator + worker sessions, run state, gates, multi-repo branches
-│   └── testing-playbook.md # Testing SOP: independent BE/UI, fixtures, read-only real data (copy of lths-mgmt)
+│   └── testing-playbook.md # Test pass: independent BE/UI, fixtures, contract, read-only real data, env readiness
 │
 ├── templates/              # Per-repo templates (installed to .ai/ in consuming repos)
 │   ├── pre-flight.md       # Pre-flight check block format (6 signals)
