@@ -18,6 +18,8 @@
     "plugin:install:all": "node shared/core/cli.js plugin:install all",
     "plugin:update": "node shared/core/cli.js plugin:update all",
     "plugin:uninstall": "node shared/core/cli.js plugin:uninstall",
+    "content:lint": "node shared/core/content-lint/cli.js",
+    "content:toc": "node shared/core/content-lint/toc.js",
     "test": "node --test shared/core/tests/"
   }
 }
