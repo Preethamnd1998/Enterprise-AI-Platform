@@ -36,6 +36,8 @@ skills only while enabled (`shared/optional/<id>/skills/`); the Knowledge Graph 
 |---|---|---|
 | `orchestrating-redmine-tasks` | Running one Redmine task with orchestrator, worker and reviewer sessions across repositories | `shared/playbooks/orchestration-playbook.md` |
 | `testing-fixes` | Testing a fix before its MR: independent BE/UI layers, sanitized fixture, read-only real-data checks, report | `shared/playbooks/testing-playbook.md` |
+| `fix-plan` | An evidence-backed, review-gated Fix Plan for a Redmine ticket (lths-mgmt's own `fix-plan` wins there) | none |
+| `plan-review` | Reviewing and scoring a plan 0-100 with a fixed rubric; loaded by `/plan-reviewer` | none |
 
 ### Feature patterns (Lifetrenz-specific, maintained here)
 
@@ -76,6 +78,7 @@ Invoke the new names (`/enterprise-ai-platform:<new>`). Notes written before 4.1
 | `print-header-footer-browserprint-skill` | `browser-print-header-footer` |
 | `running-locally-skill` | `running-locally` |
 | `settings-redic-index-db-cache-skill` | `settings-redis-indexeddb-cache` |
+| `plan-review-skill` | `plan-review` |
 
 Every skill's `reference/` folder is now `references/`.
 

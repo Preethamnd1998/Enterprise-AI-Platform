@@ -116,6 +116,8 @@ shared/
 │   ├── README.md           # Catalogue, how skills load and ship, 4.17.0 renames, provenance
 │   ├── orchestrating-redmine-tasks/ # Entry skill for playbooks/orchestration-playbook.md
 │   ├── testing-fixes/      # Entry skill for playbooks/testing-playbook.md
+│   ├── fix-plan/           # Evidence-backed, review-gated Fix Plan for a Redmine ticket
+│   ├── plan-review/        # Score a plan 0-100 (rubric, caps); used by /plan-reviewer
 │   ├── global-filter-pagination/ # List screen end to end; routes to global-filter/ and pagination/
 │   ├── global-filter/      # Top-bar global filter panel
 │   ├── pagination/         # lt-pagination footer + {data, page} contract
