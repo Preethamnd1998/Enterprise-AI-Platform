@@ -1,125 +1,92 @@
-# `shared/skills/` — Shared Skills Layer
+# Skills
 
-The single canonical location for every platform **skill**. Like `shared/commands/` and
-`shared/standards/`, nothing in this directory is platform-specific — it is copied/installed
-into each supported tool by the existing adapters, never duplicated by hand.
+The canonical home of every platform skill. A skill is a folder with a `SKILL.md` (YAML frontmatter
+plus Markdown instructions) and optional `references/`, `templates/` and `scripts/`, in the open
+[Agent Skills](https://agentskills.io/specification) format that Claude Code and OpenCode discover
+natively. Nothing here is platform-specific, and nothing is registered: dropping in a folder is the
+whole contract.
 
-A "skill" here is the standard `SKILL.md` package format (YAML frontmatter `name` +
-`description`, followed by Markdown instructions, optionally with supporting files such as a
-`guides/` or `scripts/` subdirectory next to it) used by the open agent-skills ecosystem.
-This is the same format Claude Code and OpenCode already discover natively — this directory
-adds **no new file format and no new discovery mechanism**.
+How to write one: [content-authoring-playbook.md](../playbooks/content-authoring-playbook.md).
+`npm run content:lint` checks it; the Claude Code hook in `.claude/settings.json` checks it on every edit.
 
-## Why lazy loading needs nothing new here
+## How skills load
 
-Both Claude Code and OpenCode already implement the lazy-loading contract this platform
-requires (§ kernel: "never bulk-load"):
+1. At session start Claude reads only each skill's `name` and `description`, so the description must
+   say what the skill does and when to use it.
+2. When a task matches, Claude reads `SKILL.md`.
+3. Files under `references/` and `templates/` are read only when a step in `SKILL.md` points to them.
 
-- At session start, each tool scans its known skill directories and reads only the YAML
-  **frontmatter** (`name` + `description`) of every `SKILL.md` it finds — a few lines each.
-- The full body of a skill (its instructions, and anything under its own subfolders) is only
-  read when the tool actually decides the skill is relevant to the current task.
-- Nothing in `shared/skills/` is ever embedded into a command, the contract, or any other
-  always-loaded file. It is discovered, not preloaded.
+## How skills ship
 
-So "integrating lazy loading" for this platform means exactly one thing: **put skills where
-the tools already look**, and let their built-in discovery do the rest.
-
-## Where this gets installed
-
-| Tool | Discovery path used | How it gets there |
+| Client | Where it finds them | How they get there |
 |---|---|---|
-| Claude Code | `~/.claude/skills/<name>/SKILL.md` (global) | `adapters/claude/install.sh` / `install.ps1` — global install section, same idempotent copy helper already used for `shared/commands/` and `shared/standards/` |
-| Claude CLI | same as Claude Code | same binary/config — no separate step |
-| OpenCode | `~/.claude/skills/<name>/SKILL.md` (OpenCode's v2 skill scanner already reads this path by default, verified via `opencode debug skill`), in addition to its own `~/.agents/skills/` and any `skills.paths` in `opencode.jsonc` | no adapter change needed — covered by the Claude install target above |
+| Claude Code | The `enterprise-ai-platform` plugin's `skills/` (invoked as `enterprise-ai-platform:<name>`) | `npm run plugin:build`, then `npm run plugin:install:claude` or `plugin:update` |
+| OpenCode, Cursor | Their plugin packages (same build) | `npm run plugin:install:opencode` / `:cursor` |
 
-No `shared/skills/` entry is copied into `adapters/`. Per `PROJECT-STRUCTURE.md`'s
-`no-dup-shared` rule, adapters stay thin glue — the skill content itself lives only here.
+The build copies this folder verbatim and rewrites `shared/...` paths in the text to the package's own
+bundle, which is why skills link outside their folder only as `shared/...`. Optional features ship their
+skills only while enabled (`shared/optional/<id>/skills/`); the Knowledge Graph plugin's skill is in
+`shared/plugins/knowledge-graph/skills/`.
 
-## How to manually add a new skill
+## Catalogue
 
-1. Create `shared/skills/<your-skill-name>/SKILL.md` with frontmatter:
-   ```markdown
-   ---
-   name: your-skill-name
-   description: One or two sentences a tool can use to decide when this skill is relevant.
-   ---
+### Workflow (entry points to playbooks)
 
-   # Your Skill Name
+| Skill | Use it for | Playbook |
+|---|---|---|
+| `orchestrating-redmine-tasks` | Running one Redmine task with orchestrator, worker and reviewer sessions across repositories | `shared/playbooks/orchestration-playbook.md` |
+| `testing-fixes` | Testing a fix before its MR: independent BE/UI layers, sanitized fixture, read-only real-data checks, report | `shared/playbooks/testing-playbook.md` |
 
-   Instructions the agent should follow once it has decided to use this skill.
-   ```
-2. `name` must exactly match the directory name — this is checked by `ci/validate.sh`.
-3. Add any supporting files (guides, scripts, templates) as subfiles/subdirectories next to
-   `SKILL.md` — reference them by relative path from the skill's own instructions.
-4. Run the installer to make it live locally: `adapters/claude/install.sh` (no `--repo`
-   needed — skills install globally, same as commands/standards). Claude Code and OpenCode
-   will pick it up on their next session start (config/skills are read at startup, not
-   hot-reloaded).
-5. Nothing else to register — there is no registry.yml for skills (unlike `shared/commands/`).
-   Dropping the folder in is the whole contract, by design: discovery is directory-based.
+### Feature patterns (Lifetrenz-specific, maintained here)
 
-## Currently installed skills
+| Skill | Use it for | Knowledge |
+|---|---|---|
+| `global-filter-pagination` | A filterable, paginated list screen end to end; routes to the two below | `custom-flows/pagination-global-filter/` |
+| `global-filter` | The top-bar global filter panel (time chips, dates, saved/default filters) | same |
+| `pagination` | The `lt-pagination` footer, `{data, page}` contract, multiple paginators per page | same |
+| `audit-logging` | `@Audited` / `@Auditable` / Kafka audit trail, old/new values, timezone display, history UI | none |
+| `notification-links` | A notification deep link end to end (notification-service, tiny URL, Mobility link, NotiShell) | `custom-flows/approval-notifications/` |
+| `contextual-help` | The "?" contextual help button and dialog, pixel-identical to `lib-ccc-help` | none |
+| `settings-redis-indexeddb-cache` | The Redis dirty-check + IndexedDB cache for Settings-driven data | none |
+| `browser-print-header-footer` | Multi-page browser print with a repeating header and pinned footer | none |
+| `bulk-upload-module` | An Excel bulk-upload module on the core upload framework | `custom-flows/upload/` |
+| `abdm-integration-backend` | ABDM M1–M4 in Spring Boot (ABHA, HIP/HIU, HPR/HFR, Fidelius, FHIR) | none |
+| `abdm-integration-frontend` | ABDM Angular screens against the abdm-integration-service contract | none |
+| `running-locally` | Running UI apps and Spring Boot services locally (local, hybrid, canary-dev), ports | `architecture/` |
 
-Vendored from an external/upstream source (update by re-copying if the upstream skill changes):
+### Vendored (upstream copies; only frontmatter is linted)
 
-- `find-skills/` — helps discover and install skills from the open agent-skills ecosystem
-  (`npx skills` / skills.sh). Source: `~/.agents/skills/find-skills/SKILL.md`.
-- `modern-web-guidance/` — Google Chrome's web-platform best-practices lookup skill (search +
-  retrieve guides via `npx modern-web-guidance`). Source:
-  `~/.agents/skills/modern-web-guidance/` (vendored verbatim, including its `guides/`
-  subdirectory — that subdirectory is a local cache the skill's own `SKILL.md` does not read
-  from; it fetches guides over the network by id, so the vendored copy here is only
-  for provenance/offline reference, not something the skill's instructions use directly).
+| Skill | Source | Update by |
+|---|---|---|
+| `find-skills` | `~/.agents/skills/find-skills/` | re-copying the upstream folder |
+| `modern-web-guidance` | `~/.agents/skills/modern-web-guidance/` (Google Chrome's web-platform guides; `guides/` is an offline cache, the skill fetches by id) | re-copying the upstream folder |
 
-Custom, user-authored (institutional knowledge captured from real debugging/build sessions on
-this codebase — maintain these directly in `shared/skills/`, there is no external upstream):
+## Renamed in 4.17.0
 
-- `settings-redic-index-db-cache-skill/` — the two-tier Redis (dirty-check accelerator) +
-  IndexedDB (client cache) architecture for settings-driven data (mandatory fields,
-  component/speciality/role/user access). Load when onboarding a new settings domain onto the
-  cache, migrating a screen onto it, or debugging a stale/wrong cached settings value.
-- `print-header-footer-browserprint-skill/` — root-cause-and-fix pattern for the shared
-  browser-print technique (iframe + `<table>`) used across multiple Angular casesheet/report
-  print flows for a repeating header + pinned footer (blank/unstyled iframe output, clipped
-  content, page-break box fragmentation, PrimeFlex specificity losses, flex blocks split across
-  pages, one-page-fit sizing). Converted from a detailed RCA doc (Redmine #49419) and updated
-  with fixes found in a third, independent implementation (`PrintOrderComponent`). Load when
-  fixing a print-layout bug or porting this browser-print technique to a new component — treat
-  it as shared functionality to reuse, not a fresh design problem.
-- `abdm-integration-backend/`, `abdm-integration-frontend/` — ABDM (Ayushman Bharat Digital
-  Mission) backend and Angular frontend integration skills, covering M1-M4 milestones. Moved
-  here 2026-10-13 from `shared/knowledge/custom-flows/abdm/` during the skills/knowledge/
-  standards reorg — they already had skill-shaped frontmatter but weren't named `SKILL.md` or
-  under `shared/skills/`, so neither Claude Code nor OpenCode could ever discover them. Load
-  before touching anything under `abdm-integration-service/` or any ABDM-emitting component.
-- `running-locally-skill/` — how to run `lifetrenz-core` and its backend services locally
-  (fully local, hybrid, or canary-dev), including the dev-proxy port table and Feign's
-  explicit-URL requirement with Consul discovery disabled. Moved here 2026-10-13 from
-  `shared/knowledge/architecture/running-locally.md` (procedural content, not architecture
-  fact). Load when starting/debugging a local dev environment.
-- `contextual-help-skill/` — the "?" Contextual Help button + dialog (About / How to use / Field
-  descriptions / Business rules / Examples / Important notes / FAQs) cloned from
-  `lib-ccc-help` in Clinical Component Configuration (settings UI library): exact icons,
-  colours, gradient header, header-strip placement, typed content model, copy-writing guide,
-  templates and QA checklist. Load when adding or porting contextual help to any Angular screen.
-- `global-filter-pagination-skill/` (master) with sub-skills `global-filter-skill/` and
-  `pagination-skill/` — the filterable, paginated list screen: top-bar global filter (time chips,
-  custom dates, saved/default filters, Today default), `<lifetrenz-lt-pagination>` footer,
-  independent paginators for multi-list pages, and the backend (Postgres string-built `SQL`
-  CTE pagination per `sql-query.md`, Mongo equivalent, `{data, page: PageDTO}` contract). Built
-  from the All Appointments reference screen; records where standards/knowledge docs disagree
-  with source. Load for any searchable/filterable/paginated list, saved filter or paged API.
-- `audit-skill/` — auditing across Lifetrenz: Postgres `@Audited` (core-service, ipd-service),
-  Mongo `@Auditable` (ipd-clinical-service), Kafka event audit trail, old/new data capture and
-  parsing (`previousValue` pattern, per-event history), UTC storage and India/Dubai time-zone
-  display, UI timeline/history patterns, templates and review checklist. Load when adding,
-  reviewing or debugging audit / history / activity logs.
-- `notification-link-skill/` — how to add a new notification end to end: trigger on Kafka
-  `lt.notification.events` -> notification-service (request type, consumer case, EMAIL / SMS /
-  WHATSAPP / INBOX templates, default channels, Settings seed) -> tiny-URL generation (10-char
-  code, `url_mapping`, `lt.mobility.notification-url`) -> Mobility link state (expiry, login type,
-  one decision per link, `/complete`) -> public-gateway allowlist (`user-token-required`,
-  `required-params`) -> NotiShell screen. Rules (no data in URL, expiry, PHI in SMS), a worked
-  discount/refund example and a verification matrix. Load for any new notification, approval-by-link
-  or view-by-link flow, or "link not valid" debugging.
+Invoke the new names (`/enterprise-ai-platform:<new>`). Notes written before 4.17.0 use the old ones.
+
+| Old | New |
+|---|---|
+| `audit-skill` | `audit-logging` |
+| `contextual-help-skill` | `contextual-help` |
+| `global-filter-pagination-skill` | `global-filter-pagination` |
+| `global-filter-skill` | `global-filter` |
+| `notification-link-skill` | `notification-links` |
+| `pagination-skill` | `pagination` |
+| `print-header-footer-browserprint-skill` | `browser-print-header-footer` |
+| `running-locally-skill` | `running-locally` |
+| `settings-redic-index-db-cache-skill` | `settings-redis-indexeddb-cache` |
+
+Every skill's `reference/` folder is now `references/`.
+
+## Provenance
+
+| Skill | Origin |
+|---|---|
+| `abdm-integration-backend`, `abdm-integration-frontend` | Moved from `shared/knowledge/custom-flows/abdm/` (2026-10-13); they had skill frontmatter but were not discoverable. A dangling `loads-after` field was dropped |
+| `browser-print-header-footer` | The Redmine #49419 RCA (2026-10-13), extended with fixes from `PrintOrderComponent`, a third independent port |
+| `running-locally` | Moved from `shared/knowledge/architecture/running-locally.md` (2026-10-13); split into references (2026-11-13) |
+| `settings-redis-indexeddb-cache` | Built and live-verified on the Customize Consult Screen / mandatory-component feature family |
+| `global-filter-pagination`, `global-filter`, `pagination` | Built from the All Appointments reference screen; records where standards and knowledge disagree with source |
+| `bulk-upload-module` | §13–§14 of `shared/knowledge/custom-flows/upload/core-upload-framework-architecture.md` (4.17.0) |
+| `orchestrating-redmine-tasks`, `testing-fixes` | Entry skills for the two playbooks (4.17.0) |

@@ -1,5 +1,24 @@
 # Changelog
 
+## [4.17.0] — 2026-12-12 — Skills, playbooks and knowledge to Anthropic's authoring guidance
+
+### Changed (breaking: skill names)
+- Skills renamed to drop the redundant `-skill` suffix and fix a typo; invoke the new names. `audit-skill` → `audit-logging`, `contextual-help-skill` → `contextual-help`, `global-filter-pagination-skill` → `global-filter-pagination`, `global-filter-skill` → `global-filter`, `notification-link-skill` → `notification-links`, `pagination-skill` → `pagination`, `print-header-footer-browserprint-skill` → `browser-print-header-footer`, `running-locally-skill` → `running-locally`, `settings-redic-index-db-cache-skill` → `settings-redis-indexeddb-cache`. Every `reference/` folder is now `references/`.
+- Every custom skill description rewritten in the third person as *what it does* + *Use when …*; XML tags removed from descriptions; frontmatter `metadata` cut to short strings (provenance moved to `shared/skills/README.md`).
+- `settings-redis-indexeddb-cache` (798 → 332 lines) and `browser-print-header-footer` (653 → 172 lines) split into SKILL.md + `references/` to stay under the 500-line limit.
+- Knowledge files renamed to kebab-case (`BOM_PART3_…` → `bom-part3-…`, `CORE_UPLOAD_FRAMEWORK_ARCHITECTURE.md` → `core-upload-framework-architecture.md`, `RCM-New-Upload-Knowledge.md` → `rcm-new-upload.md`, `Pagination-Architecture.md` → `pagination-architecture.md`, `Global-Filter-Search-Architecture.md` → `global-filter-search-architecture.md`, `Approval-Notifications-Notification-Service.md` → `notification-service.md`, `NotiShell.md` → `notishell.md`); every knowledge folder has a README index.
+- Files over 100 lines in skills, playbooks and knowledge open with a `## Contents` list.
+- Skills and playbooks cross-link: each custom skill ends with **Related**, each playbook with **Related skills**.
+- Fixed broken references: a link to a `repo knowledge/` folder that never existed, `running-locally` links that only resolved in the built plugin, and `pagination` pointers to its parent skill's files.
+- `.claude-plugin/*.json` versions synced with `VERSION` (were 4.16.0).
+
+### Added
+- Skills `orchestrating-redmine-tasks` and `testing-fixes` (entry points that make the two playbooks discoverable) and `bulk-upload-module` (the how-to from the upload framework knowledge, §13–§14).
+- `shared/playbooks/content-authoring-playbook.md`: where content belongs, frontmatter/body rules, linking across the build, checks and shipping.
+- `shared/core/content-lint/`: dependency-free linter for skills (Agent Skills spec + Anthropic guidance: name/description rules, 500-line body, `references/`, orphans, one-level nesting, TOCs, links and heading anchors, no `../` out of a skill folder), playbooks and knowledge (README indexes, kebab-case, links). `npm run content:lint`, `npm run content:toc`.
+- Checks: `shared/core/tests/content-lint.test.mjs` (real tree must be clean + one fixture per rule), `ci/validate.sh` runs `content-lint --strict`, and a project Claude Code PostToolUse hook (`.claude/settings.json` → `adapters/claude/hooks/content-lint-hook.js`) that blocks with exit 2 when an edit breaks a rule.
+- Root `CLAUDE.md` for contributors.
+
 ## [4.16.1] — 2026-11-21 — Split-UI docs: Knowledge Graph discovery, running-locally skill
 
 ### Changed

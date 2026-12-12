@@ -111,15 +111,23 @@ shared/
 │       └── branch-migration.md
 │
 ├── skills/                 # Skills (SKILL.md packages; discovered + lazy-loaded natively by
-│   │                       #   Claude Code and OpenCode -- no registry, just drop in a folder)
-│   ├── README.md           # Convention, discovery paths, how to manually add a skill
-│   ├── find-skills/        # Vendored verbatim from ~/.agents/skills/find-skills/
-│   ├── modern-web-guidance/ # Vendored verbatim from ~/.agents/skills/modern-web-guidance/
-│   ├── settings-redic-index-db-cache-skill/ # Custom: Redis+IndexedDB settings cache pattern
-│   ├── print-header-footer-browserprint-skill/ # Custom: shared browser-print technique
-│   ├── abdm-integration-backend/   # Moved from shared/knowledge/custom-flows/abdm/ 2026-10-13
-│   ├── abdm-integration-frontend/  # Moved from shared/knowledge/custom-flows/abdm/ 2026-10-13
-│   └── running-locally-skill/      # Moved from shared/knowledge/architecture/ 2026-10-13
+│   │                       #   Claude Code and OpenCode -- no registry, just drop in a folder).
+│   │                       #   Linted by shared/core/content-lint/ (npm run content:lint)
+│   ├── README.md           # Catalogue, how skills load and ship, 4.17.0 renames, provenance
+│   ├── orchestrating-redmine-tasks/ # Entry skill for playbooks/orchestration-playbook.md
+│   ├── testing-fixes/      # Entry skill for playbooks/testing-playbook.md
+│   ├── global-filter-pagination/ # List screen end to end; routes to global-filter/ and pagination/
+│   ├── global-filter/      # Top-bar global filter panel
+│   ├── pagination/         # lt-pagination footer + {data, page} contract
+│   ├── audit-logging/      # @Audited / @Auditable / Kafka audit trail + history UI
+│   ├── notification-links/ # Notification deep links end to end
+│   ├── contextual-help/    # "?" help button + dialog (lib-ccc-help)
+│   ├── settings-redis-indexeddb-cache/ # Redis dirty-check + IndexedDB settings cache
+│   ├── browser-print-header-footer/    # Multi-page print: repeating header, pinned footer
+│   ├── bulk-upload-module/ # Excel bulk upload on the core upload framework
+│   ├── abdm-integration-backend/, abdm-integration-frontend/ # ABDM M1-M4
+│   ├── running-locally/    # Run UI apps and services locally
+│   └── find-skills/, modern-web-guidance/ # Vendored verbatim (only frontmatter linted)
 │
 ├── rules/                  # Governance rules (lazy-loaded per task type)
 │   ├── coding-style.md     # CS-01–10 coding style rules
@@ -134,7 +142,8 @@ shared/
 ├── playbooks/              # How-to-run playbooks (shipped in the plugin bundle as ai-platform/playbooks/)
 │   ├── README.md           # Index
 │   ├── orchestration-playbook.md # Orchestrator + worker sessions, run state, gates, multi-repo branches
-│   └── testing-playbook.md # Test pass: independent BE/UI, fixtures, contract, read-only real data, env readiness
+│   ├── testing-playbook.md # Test pass: independent BE/UI, fixtures, contract, read-only real data, env readiness
+│   └── content-authoring-playbook.md # Adding skills, playbooks, knowledge: rules, checks, shipping
 │
 ├── templates/              # Per-repo templates (installed to .ai/ in consuming repos)
 │   ├── pre-flight.md       # Pre-flight check block format (6 signals)
@@ -448,7 +457,7 @@ The architecture has two designed extension points:
 
 2. **Company profile customisation:** Edit `shared/company-profile.md` for company-wide defaults. Edit per-repo `.ai/AI_PROJECT.md` for repo-specific overrides. The generic platform core never references company internals (F10 seam).
 
-3. **New skill:** Drop a `shared/skills/<name>/SKILL.md` folder in (see `shared/skills/README.md`). No registry to edit — `ci/validate.sh` checks frontmatter validity and that `name` matches the directory. Re-run `adapters/claude/install.sh` (global, no `-RepoPath`/`--repo`) to make it live; Claude Code and OpenCode both discover it from `~/.claude/skills/` on their next session start.
+3. **New skill:** Drop a `shared/skills/<name>/SKILL.md` folder in (see `shared/skills/README.md`). No registry to edit. Follow `shared/playbooks/content-authoring-playbook.md`; `npm run content:lint` (also run by `npm test`, `ci/validate.sh` and the Claude Code PostToolUse hook in `.claude/settings.json`) checks it. Rebuild and update the plugin (`npm run plugin:build`, `npm run plugin:update`) and start a new session.
 
 ---
 
@@ -465,7 +474,7 @@ The architecture has two designed extension points:
 | `*.prev` | Pre-upgrade backup created by installer |
 
 ## Shared core & MCP tools (Unreleased)
-- `shared/core/` — `path-resolver/` (all OS paths), `security/` (path guard, redaction, safe spawn), `mcp-registry/` (`registry.json`), `runtime-manager/`, `plugin-manager/` (build + install), `launcher.js`, `cli.js`, `tests/`.
+- `shared/core/` — `path-resolver/` (all OS paths), `security/` (path guard, redaction, safe spawn), `mcp-registry/` (`registry.json`), `runtime-manager/`, `plugin-manager/` (build + install), `content-lint/` (skills/playbooks/knowledge lint + TOC tool), `launcher.js`, `cli.js`, `tests/`.
 - `shared/mcp-tools/` — `unified-trace-mcp/`, `opencode-mcp-bridge/`, `kafka-mcp/`, `MIGRATION.md`. The Knowledge Graph Generator is a separate repo (sibling clone or `KNOWLEDGE_GRAPH_PATH`); a local copy under `shared/mcp-tools/knowledge-graph-generator/` is gitignored.
 - `integrations/opencode/agents/` — OpenCode agents shipped by the plugin. `install/{macos,linux,windows}/` — thin installers. `dist/` — generated plugin packages (gitignored, per machine).
 - `paths.env` (tracked defaults), `paths.local.env` (gitignored, machine-specific).
