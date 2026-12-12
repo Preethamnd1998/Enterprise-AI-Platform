@@ -317,9 +317,8 @@ coverage-gate:
     - if: '$CI_COMMIT_BRANCH == "main"'
   allow_failure: true
 
-# Include platform drift detection CI
-include:
-  - local: ci/ai-platform-drift.gitlab-ci.yml
+# ci/ai-platform-drift.gitlab-ci.yml is a template for consumer repos (it checks their
+# .github/ai-platform stamp and runs in a `test` stage); it is not part of this pipeline.
 
 # ── Existing jobs ───────────────────────────────────────────────────────────
 
