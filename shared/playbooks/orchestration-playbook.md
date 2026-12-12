@@ -25,6 +25,27 @@ EAP review that moved it from session-oriented to evidence-driven, stateful orch
 
 ---
 
+## Contents
+
+- [Roles](#roles)
+- [Models](#models)
+- [Work breakdown: slices, tasks, subtasks](#work-breakdown-slices-tasks-subtasks)
+- [Branches, repositories and commits](#branches-repositories-and-commits)
+- [Run state](#run-state)
+- [Execution pipeline: quality gates](#execution-pipeline-quality-gates)
+- [Running a change](#running-a-change)
+- [Failure handling](#failure-handling)
+- [Session rules](#session-rules)
+- [Review after completion](#review-after-completion)
+- [One-time setup](#one-time-setup)
+- [Templates and checklists](#templates-and-checklists)
+- [Token-efficient setup](#token-efficient-setup)
+- [Navigating big repos without slow indexes](#navigating-big-repos-without-slow-indexes)
+- [Roadmap](#roadmap)
+- [Open conflicts](#open-conflicts)
+- [Related skills](#related-skills)
+- [Sources](#sources)
+
 ## Roles
 
 | Role | Default model | Does | Never does |
@@ -714,6 +735,13 @@ These need a decision outside this playbook. Until then, the SOP wins.
    base don't match the SOP and aren't used here.
 
 ---
+
+## Related skills
+
+- `orchestrating-redmine-tasks`: the entry skill for this playbook (rules that always hold + run checklist).
+- `testing-fixes`: how a worker proves its unit (implementation gate) and how the integration gate is run.
+- `fix-plan`: the evidence-backed plan a fix slice starts from.
+- Feature skills (`global-filter-pagination`, `audit-logging`, `notification-links`, …) are loaded by the worker session that builds the unit, not by the orchestrator.
 
 ## Sources
 

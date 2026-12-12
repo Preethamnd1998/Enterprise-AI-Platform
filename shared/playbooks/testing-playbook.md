@@ -12,14 +12,26 @@ the orchestrator runs the integration gate; see [orchestration-playbook.md](orch
 **Worked example throughout:** #55961, where Lab Results Review shows the doctor's own tests, one row
 per encounter. The changes were in lis-service and clinical-casesheet, verified on Aster PROD `LTHS-LIS`.
 
-Contents: [Roles](#roles) · [Running a test pass](#running-a-test-pass) · [Rules](#rules) ·
-[Execution modes](#execution-modes) · [Types of testing](#types-of-testing) ·
-[Test data and fixtures](#test-data-and-fixtures) · [Backend](#backend-on-its-own) ·
-[Frontend](#frontend-on-its-own) · [Shared contract](#shared-beui-contract) ·
-[Real data](#read-only-real-data-verification) · [Environment readiness](#environment-readiness-changed-code-vs-each-environments-data) ·
-[Resources and scope](#resources-and-scope) · [Templates](#templates) · [Checklists](#checklists)
-
 ---
+
+## Contents
+
+- [Roles](#roles)
+- [Running a test pass](#running-a-test-pass)
+- [Rules](#rules)
+- [Execution modes](#execution-modes)
+- [Types of testing](#types-of-testing)
+- [Test data and fixtures](#test-data-and-fixtures)
+- [Backend on its own](#backend-on-its-own)
+- [Frontend on its own](#frontend-on-its-own)
+- [Shared BE/UI contract](#shared-beui-contract)
+- [Read-only real-data verification](#read-only-real-data-verification)
+- [Environment readiness: changed code vs each environment's data](#environment-readiness-changed-code-vs-each-environments-data)
+- [Resources and scope](#resources-and-scope)
+- [Templates](#templates)
+- [Checklists](#checklists)
+- [Related skills](#related-skills)
+- [Sources](#sources)
 
 ## Roles
 
@@ -670,6 +682,12 @@ git status --short     # only intended changes; no Tmp*, no fixtures with real d
 ```
 
 ---
+
+## Related skills
+
+- `testing-fixes`: the entry skill for this playbook (rules that always hold + test-pass checklist).
+- Feature skills carry their own verification lists to run inside the pass: `global-filter-pagination` (QA checklist), `audit-logging` (review checklist), `settings-redis-indexeddb-cache` (testing and verification), `notification-links` (verification matrix), `contextual-help` (QA checklist), `bulk-upload-module` (upload testing standards).
+- `running-locally`: start only the one service or app a layer test needs.
 
 ## Sources
 
