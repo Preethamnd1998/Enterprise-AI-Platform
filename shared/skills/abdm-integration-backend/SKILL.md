@@ -1,21 +1,10 @@
 ---
 name: abdm-integration-backend
-description: ABDM M1–M4 backend (ABHA, HIP/HIU, HPR/HFR) in Lifetrenz Spring Boot services: gateway tokens, Fidelius encryption, FHIR bundles, callbacks, Kafka. Load before touching abdm-integration-service or ABDM data.
+description: "Implements and reviews ABDM milestones M1–M4 (ABHA creation and verification, HIP care-context linking, HIU consent and record fetch, HPR/HFR) in Lifetrenz Spring Boot services: gateway session tokens, Fidelius ECDH encryption, FHIR R4 bundles, async callbacks and Kafka. Use when changing abdm-integration-service, handling ABDM callbacks or data, or debugging an NHA gateway error."
 metadata:
-  type: skill
   scope: backend
   domain: abdm
-  stack: java-17, spring-boot-3.3, webclient, postgresql, mongodb, kafka, resilience4j, caffeine, fhir-r4
-  audience: abdm-backend-engineer, abdm-integration-orchestrator, healthcare-backend-engineer
-  source: "Reclassified from shared/knowledge/custom-flows/abdm/abdm-integration-backend.md
-    (already had skill-shaped frontmatter but wasn't named SKILL.md or under shared/skills/, so
-    it was invisible to Claude Code's/OpenCode's actual skill scanner) during the 2026-10-13
-    shared/skills + shared/knowledge + shared/standards reorganization. The original
-    `loads-after: spring-enterprise-backend` field has been removed: no skill or agent named
-    `spring-enterprise-backend` exists anywhere in this platform (dangling reference), and
-    `loads-after` is not a field either Claude Code's or OpenCode's skill loader reads anyway —
-    it was inert metadata. See shared/standards/backend/spring.md for the actual Spring Boot
-    baseline conventions this skill builds on; see shared/reports/ for the full audit."
+  stack: "java-17, spring-boot-3.3, webclient, postgresql, mongodb, kafka, resilience4j, caffeine, fhir-r4"
 ---
 
 # ABDM Integration Backend Skill
@@ -385,3 +374,9 @@ Every PR description for ABDM work MUST answer:
 - Sandbox tested? WASA-relevant? Certification regression risk?
 
 If you can't answer any of the above, you're not ready to merge.
+
+## Related
+
+- `abdm-integration-frontend`: the Angular side of the same endpoint contract.
+- Standards: `shared/standards/backend/spring.md`, `shared/standards/backend/controller.md`.
+- `testing-fixes`: the test pass this skill's checks run inside (`shared/playbooks/testing-playbook.md`).

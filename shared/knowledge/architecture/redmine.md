@@ -1,5 +1,15 @@
 # Redmine
 
+## Contents
+
+- [Projects](#projects)
+- [`redmine-reader` MCP tools](#redmine-reader-mcp-tools)
+- [Reading attachments](#reading-attachments)
+- [Reading journals: newest finding wins](#reading-journals-newest-finding-wins)
+- [MR tracking in comments](#mr-tracking-in-comments)
+- [Status workflow (id → name, all live-verified)](#status-workflow-id--name-all-live-verified)
+- [Custom fields seen on issues](#custom-fields-seen-on-issues)
+
 ## Projects
 
 | Name | Identifier | Parent |

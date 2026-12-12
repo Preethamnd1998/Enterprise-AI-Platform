@@ -1,6 +1,6 @@
 ---
 name: gemini-delegation
-description: When and how to hand large pre-processing jobs (big files, logs, many files, diffs, test brainstorming) to the optional Gemini helper tools, and what must stay with Claude. Load before the first gemini_* call.
+description: "Decides when to hand large pre-processing jobs (big files, logs, many files, diffs, test brainstorming) to the optional Gemini helper tools and what must stay with Claude. Use before the first gemini_* call in a session."
 ---
 
 # Delegating to Gemini (optional helper)

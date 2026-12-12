@@ -8,7 +8,7 @@ pattern below. It is NOT a "global patient search." If the task needs to find an
 patient *anywhere* in the system (not filter one page's own list), the relevant subsystem is the
 Core-owned, cross-module patient-identity search API (`core-service GET /core/patient/list`),
 which this file does not cover. See
-`shared/knowledge/custom-flows/pagination-global-filter/Global-Filter-Search-Architecture.md`
+`shared/knowledge/custom-flows/pagination-global-filter/global-filter-search-architecture.md`
 for the full three-subsystem breakdown (this FDM pattern, the per-page topbar quick-search, and
 the Core patient-identity search) before assuming this pattern is the only option, or building a
 new module-local search when the reusable Core endpoint already does the job.

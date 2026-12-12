@@ -1,21 +1,10 @@
 ---
 name: abdm-integration-frontend
-description: ABDM Angular flows (ABHA create/verify, consent, records view, HPR/HFR screens) and the abdm-integration-service endpoint contract. Load before changing ABDM UI components.
+description: "Builds and reviews the Angular ABDM screens (ABHA create/verify, consent requests, health-records view, HPR/HFR registration) against the abdm-integration-service endpoint contract, with NgRx Signals state, client-side field encryption, NHA consent wording and WCAG 2.1 AA rules. Use when changing an ABDM UI component or wiring a new ABDM API into the frontend."
 metadata:
-  type: skill
   scope: frontend
   domain: abdm
-  stack: angular-17, primeng, rxjs, ngrx-signals, scss
-  audience: abdm-ui-engineer, abdm-integration-orchestrator, angular-healthcare-ui
-  source: "Reclassified from shared/knowledge/custom-flows/abdm/abdm-integration-frontend.md
-    (already had skill-shaped frontmatter but wasn't named SKILL.md or under shared/skills/, so
-    it was invisible to Claude Code's/OpenCode's actual skill scanner) during the 2026-10-13
-    shared/skills + shared/knowledge + shared/standards reorganization. The original
-    loads-after: angular-enterprise-ui field has been removed: no skill or agent named
-    angular-enterprise-ui exists anywhere in this platform (dangling reference), and loads-after
-    is not a field either Claude Code's or OpenCode's skill loader reads anyway - it was inert
-    metadata. See shared/standards/frontend/angular.md for the actual Angular baseline
-    conventions this skill builds on; see shared/reports/ for the full audit."
+  stack: "angular-17, primeng, rxjs, ngrx-signals, scss"
 ---
 
 # ABDM Integration Frontend Skill
@@ -357,3 +346,9 @@ Every ABDM Angular PR description MUST answer:
 - Screenshots / screen recording attached?
 
 If you can't answer any of the above, the PR isn't ready.
+
+## Related
+
+- `abdm-integration-backend`: the service that owns the endpoint contract.
+- Standards: `shared/standards/frontend/angular.md`, `shared/standards/frontend/component.md`.
+- `testing-fixes`: the test pass this skill's checks run inside (`shared/playbooks/testing-playbook.md`).

@@ -4,6 +4,17 @@ All GitLab paths are rooted at `https://git.lifetrenz.com/novel/his-ehr/`.
 "Local" = checked out under `D:\GitLab-Workspace\UI-BE`. Branch/environment
 mapping is in [environments.md](./environments.md), not here.
 
+## Contents
+
+- [UI monolith split (status as of 2026-09-20)](#ui-monolith-split-status-as-of-2026-09-20)
+- [Backend services (`be/` group)](#backend-services-be-group)
+- [Frontend apps (`ui/` group, top level — not `ui-library/`)](#frontend-apps-ui-group-top-level--not-ui-library)
+- [Shared UI libraries (`ui/ui-library/` group)](#shared-ui-libraries-uiui-library-group)
+- [`lifetrenz-core` — how the workspace fits together](#lifetrenz-core--how-the-workspace-fits-together)
+- [Other GitLab groups](#other-gitlab-groups)
+- [Non-service local folders under UI-BE](#non-service-local-folders-under-ui-be)
+- [Redmine projects](#redmine-projects)
+
 ## UI monolith split (status as of 2026-09-20)
 
 `lifetrenz-core` (the UI monolith, see below) is being split module-by-module
@@ -20,7 +31,7 @@ into independent, separately-deployed UI projects.
 **Access note**: developer access to the canonical `ui/lifetrenz-core` repo
 has been removed for now (planned to be restored once Phase 2 makes it a
 library). A local copy of `lifetrenz-core` is kept for running the modules
-that haven't split yet — see running-locally-skill (`shared/skills/running-locally-skill/SKILL.md`).
+that haven't split yet — see running-locally (`shared/skills/running-locally/SKILL.md`).
 
 ### Split status per module (authoritative — supersedes any earlier partial version of this table)
 
@@ -267,7 +278,7 @@ project or a local checkout; treat them as not-yet-created/renamed.
   `settings-dev`, `physiotherapy-dev`, `anesthesia-dev`,
   `operation-theatre-dev`, …) — each bundles a different subset of the
   `ui-library` repos checked out under `projects/*`. How to actually run these:
-  running-locally-skill (`shared/skills/running-locally-skill/SKILL.md`).
+  running-locally (`shared/skills/running-locally/SKILL.md`).
 
 ## Other GitLab groups
 
@@ -282,7 +293,7 @@ project or a local checkout; treat them as not-yet-created/renamed.
 | Folder | What it is |
 |---|---|
 | `config-repo-local` | Local mirror of the Spring Cloud Config repo ("LTHS-Config-Files") — per-service `.properties` per environment. Not a service, no own `.git`. |
-| `dev-proxy` | nginx reverse-proxy config — see running-locally-skill (`shared/skills/running-locally-skill/SKILL.md`). |
+| `dev-proxy` | nginx reverse-proxy config — see running-locally (`shared/skills/running-locally/SKILL.md`). |
 | `report-service-fix-bed-config` | Empty folder, no matching GitLab project — not a real service. |
 
 ## Redmine projects

@@ -5,7 +5,7 @@ implementations rather than generic assumptions:
 
 - **Excel/CSV data import** — `data-import` flow (`rcm-service`/`core-service`,
   fully documented in
-  `Knowledge Repo/docs/Custom Flow knowledge/uplaod/RCM-New-Upload-Knowledge.md`,
+  `Knowledge Repo/docs/Custom Flow knowledge/uplaod/rcm-new-upload.md`,
   its own §32–§33 give a complete file-format spec and validation matrix — read
   that doc directly before writing tests for *that specific* flow; this file gives
   the general technique).

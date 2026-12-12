@@ -34,7 +34,7 @@ test("claude-code plugin structure, manifest, MCP, hooks", () => {
   const hb = buildPlugins(ctx, { clients: ["claude-code"], outDir: fs.mkdtempSync(path.join(os.tmpdir(), "eap-dist5-")), configRoot: emptyCfg, withHooks: true })["claude-code"].pluginDir;
   assert.deepEqual(Object.keys(J(hb, "hooks/hooks.json").hooks).sort(), ["PostToolUse", "Stop", "UserPromptSubmit"]);
   assert.ok(fs.existsSync(path.join(hb, "hooks/scripts/audit.js")));
-  assert.ok(fs.existsSync(path.join(p, "commands/planning.md")) && fs.existsSync(path.join(p, "skills/audit-skill/SKILL.md")));
+  assert.ok(fs.existsSync(path.join(p, "commands/planning.md")) && fs.existsSync(path.join(p, "skills/audit-logging/SKILL.md")));
   assert.ok(!fs.existsSync(path.join(p, "mcp-tools/knowledge-graph-generator")), "KG generator ships in the knowledge-graph plugin, not in EAP");
   // Second plugin: knowledge-graph
   const kg = path.join(built["claude-code"].root, "plugins", "knowledge-graph");

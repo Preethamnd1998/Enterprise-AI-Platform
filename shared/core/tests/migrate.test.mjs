@@ -23,8 +23,8 @@ function sandbox({ plugins = true, enabled = true } = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "mig-"));
   const c = path.join(home, ".claude");
   // platform-installed copies (must go)
-  w(path.join(c, "skills", "running-locally-skill", "SKILL.md"));
-  w(path.join(c, "skills", "audit-skill", "SKILL.md"));
+  w(path.join(c, "skills", "running-locally", "SKILL.md"));
+  w(path.join(c, "skills", "audit-logging", "SKILL.md"));
   w(path.join(c, "skills", "README.md"));
   w(path.join(c, "commands", "bug-fix.md"));
   w(path.join(c, "commands", "registry.yml"));
@@ -60,7 +60,7 @@ test("dry-run changes nothing and lists the plan", () => {
   const rep = applyMigration(plan, { apply: false });
   assert.ok(rep.length >= 10 && rep.every((r) => r.status === "dry-run"));
   assert.equal(fs.readFileSync(path.join(c, "CLAUDE.md"), "utf8"), before);
-  assert.ok(fs.existsSync(path.join(c, "skills", "running-locally-skill")));
+  assert.ok(fs.existsSync(path.join(c, "skills", "running-locally")));
   assert.ok(!fs.existsSync(path.join(c, "backups")));
 });
 
@@ -71,7 +71,7 @@ test("apply removes only platform-provided copies, keeps everything else, backs 
   const plan = planMigration(ctx, { home, projects: [proj], pluginRoot: "/p/eap", runner });
   const rep = applyMigration(plan, { apply: true });
   assert.equal(rep.filter((r) => r.status === "fail").length, 0, JSON.stringify(rep.filter((r) => r.status === "fail")));
-  for (const p of ["skills/running-locally-skill", "skills/audit-skill", "skills/README.md", "commands/bug-fix.md", "commands/registry.yml", "standards/coding-standards.md", "knowledge", "company-profile.md", "hooks/usage-logger.js"]) {
+  for (const p of ["skills/running-locally", "skills/audit-logging", "skills/README.md", "commands/bug-fix.md", "commands/registry.yml", "standards/coding-standards.md", "knowledge", "company-profile.md", "hooks/usage-logger.js"]) {
     assert.ok(!fs.existsSync(path.join(c, p)), `${p} should be removed`);
   }
   for (const p of ["skills/trail/SKILL.md", "skills/my-own-skill/SKILL.md", "commands/my-command.md", "standards/my-team-standard.md", "hooks/other-tool-hooks.cjs"]) {
@@ -91,7 +91,7 @@ test("apply removes only platform-provided copies, keeps everything else, backs 
   assert.ok(plan.notes.some((n) => /code-cortex-mcp/.test(n)));
   assert.deepEqual(Object.keys(j(path.join(proj, ".mcp.json")).mcpServers).sort(), ["gitlab-reader", "v2qa-grafana-reader"]);
   assert.ok(plan.backupDir && fs.existsSync(path.join(plan.backupDir, "MANIFEST.json")));
-  assert.ok(fs.existsSync(path.join(plan.backupDir, ".claude", "skills", "running-locally-skill", "SKILL.md")));
+  assert.ok(fs.existsSync(path.join(plan.backupDir, ".claude", "skills", "running-locally", "SKILL.md")));
   const again = planMigration(ctx, { home, projects: [proj], pluginRoot: "/p/eap", runner });
   assert.equal(again.items.filter((i) => i.op !== "mcp-remove").length, 0, JSON.stringify(again.items.map((i) => i.path)));
 });

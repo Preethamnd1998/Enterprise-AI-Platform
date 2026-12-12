@@ -22,7 +22,7 @@ Re-run after a week: `/usage-report tokens days=7 baseline=<that json>`.
 ```
 always-on   ~/.claude/CLAUDE.md = contract KERNEL only (≈3.7 KB) + plugin skill/command descriptions
 on demand   plugin bundle ai-platform/ (contract §0–§18, standards, rules, knowledge, templates, prompts)
-            skills: SKILL.md index first, references/ per mode (running-locally-skill is the model)
+            skills: SKILL.md index first, references/ per mode (running-locally is the model)
 retrieval   unified-trace (EAP plugin) → spawns knowledge-graph (KG plugin) + Code Cortex; compact output by default
             knowledge-graph plugin exposed directly for get_context_pack(max_tokens≤1500) / search_knowledge
 governor    bin/eap-run  — build/test/log output filter (exit code, errors, failing tests, root-cause frames, tail)

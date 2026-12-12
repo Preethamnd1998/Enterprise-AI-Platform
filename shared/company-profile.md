@@ -61,8 +61,8 @@ never bulk-load this directory.
 | Topic | Path | Covers |
 |---|---|---|
 | BOM (Bill of Materials) | `shared/knowledge/custom-flows/bom/` | Functionality KB, non-stock indent consumption, stock reduction, adding BOM to bill, casesheet/OPD clinical integration |
-| Pagination & global filter | `shared/knowledge/custom-flows/pagination-global-filter/` | Global filter/search architecture, pagination architecture |
-| Upload framework | `shared/knowledge/custom-flows/upload/` | Core upload framework architecture, RCM new-upload knowledge |
+| Pagination & global filter | `shared/knowledge/custom-flows/pagination-global-filter/` | Global filter/search architecture, pagination architecture (how-to: `global-filter-pagination` skill) |
+| Upload framework | `shared/knowledge/custom-flows/upload/` | Core upload framework architecture, RCM new-upload knowledge (how-to: `bulk-upload-module` skill) |
 | Approval notifications (discount, refund) | `shared/knowledge/custom-flows/approval-notifications/` | Notification-service approval messages (recipients, template-first rule, default channels, tokens, event seed), the Mobility link API, NotiShell (the web app the link opens, embed protocol, local run), known ipd self-revert bug |
 | Architecture reference | `shared/knowledge/architecture/` | Service map, dependencies, environments/promotion flow, project list, Redmine (projects/status-workflow/MR-tracking), saga tracing |
 
@@ -72,7 +72,7 @@ domain knowledge, standards are code-shape knowledge; both apply together.
 
 **Procedural resources have moved to `shared/skills/`** (how-to content, not domain facts) —
 notably `abdm-integration-backend`/`abdm-integration-frontend` (ABDM work) and
-`running-locally-skill` (running the app locally). These are discovered automatically by
+`running-locally` (running the app locally). These are discovered automatically by
 Claude Code/OpenCode's own skill scanner; no entry in this table is needed for them.
 
 ---

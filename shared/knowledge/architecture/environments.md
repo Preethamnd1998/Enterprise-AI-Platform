@@ -1,5 +1,13 @@
 # Environments & Branches
 
+## Contents
+
+- [Branch → environment mapping](#branch--environment-mapping)
+- [Code promotion flow](#code-promotion-flow)
+- [config-repo-local profile evidence](#config-repo-local-profile-evidence)
+- [Other environments seen in MCP tooling config](#other-environments-seen-in-mcp-tooling-config)
+- [Ticket status → DB MCP routing](#ticket-status--db-mcp-routing)
+
 ## Branch → environment mapping
 
 | Environment | Branch |

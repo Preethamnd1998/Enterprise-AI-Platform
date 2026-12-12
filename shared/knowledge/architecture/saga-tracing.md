@@ -25,6 +25,20 @@ does this Kafka topic end up", or "what does this button save". Do **not** rebui
 saga by hand with grep/`get_business_flow` — that is what produced wrong sagas before
 (see *Why not the old tools*).
 
+## Contents
+
+- [How to ask](#how-to-ask)
+- [Reading the output](#reading-the-output)
+- [Worked example — UI side of "Auto Follow-Up Rules" (current workflow)](#worked-example--ui-side-of-auto-follow-up-rules-current-workflow)
+- [Where each stage's facts come from](#where-each-stages-facts-come-from)
+- [Why two indexes, and how they check each other](#why-two-indexes-and-how-they-check-each-other)
+- [Known limits (each shows up as a gap or is listed here)](#known-limits-each-shows-up-as-a-gap-or-is-listed-here)
+- [Verifying (the graph is a map, not the territory)](#verifying-the-graph-is-a-map-not-the-territory)
+- [Keeping the indexes current](#keeping-the-indexes-current)
+- [Testing](#testing)
+- [Why not the old tools](#why-not-the-old-tools)
+- [Troubleshooting](#troubleshooting)
+
 ## How to ask
 
 Tool: `saga` on the `unified-trace` MCP (check it first — see the F-KG rule in the

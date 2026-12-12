@@ -1,8 +1,7 @@
 ---
 name: knowledge-graph
-description: Lifetrenz Knowledge Graph plugin: when to call get_context_pack/search_knowledge/resolve_ui_api directly vs unified-trace saga, output-size rules, index_status and re-indexing. Load for flow/API/DB overviews or when an index is STALE/NOT_INDEXED.
+description: "Queries the Lifetrenz Knowledge Graph MCP (get_context_pack, search_knowledge, resolve_ui_api) within output-size limits, chooses between it and unified-trace saga, and checks index_status before re-indexing. Use for a flow, API or database overview, or when an index reports STALE or NOT_INDEXED."
 metadata:
-  type: skill
   scope: code-intelligence
   plugin: knowledge-graph
 ---

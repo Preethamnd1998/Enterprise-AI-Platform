@@ -6,7 +6,7 @@
 access-rights/menu/button-access caching specifically. For the newer, generic clinical-*settings*
 cache (mandatory fields, component/speciality/role/user access) — a different data domain with
 its own IndexedDB store (`SettingsCacheDB`) and Redis dirty-check (`ScopeCacheService`) — see
-`shared/skills/settings-redic-index-db-cache-skill/SKILL.md`. The two are intentionally separate
+`shared/skills/settings-redis-indexeddb-cache/SKILL.md`. The two are intentionally separate
 systems for separate data, not duplicates of each other. One factual note verified against
 source while auditing both: `AccessRightsCacheService` (line 2 below) uses the `idb` wrapper
 library, unlike `SettingsCacheDB`/`ConfigMenuService`, which use raw `window.indexedDB` — this is

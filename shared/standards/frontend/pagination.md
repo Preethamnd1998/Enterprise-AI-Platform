@@ -64,7 +64,7 @@ export class MyListComponent implements OnInit, ApiCallBack {
   // InPatientService.getAllDashboardInPatient(..., pageNo, pageSize, ...),
   // which sets HttpParams "pageNo" directly from the raw page param, no +1).
   // See shared/knowledge/custom-flows/pagination-global-filter/
-  // Pagination-Architecture.md for the fuller investigation.
+  // pagination-architecture.md for the fuller investigation.
   paginate(event: any): void {
     this.loadPage(event.page, this.paginatorService.noOfRecord);
   }

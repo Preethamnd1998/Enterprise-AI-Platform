@@ -8,17 +8,25 @@
 >
 > Companion files: [projects.md](./projects.md) · [environments.md](./environments.md) ·
 > [dependencies.md](./dependencies.md) · [redmine.md](./redmine.md) ·
-> [saga-tracing.md](./saga-tracing.md) ·
-> [repo knowledge/](../repo%20knowledge/README.md) (per-repo orientation +
-> `knowledge-graph` MCP pointer, one file per git repo)
+> [saga-tracing.md](./saga-tracing.md)
 >
 > For *how to run the app locally* (a procedure, not an architecture fact), see
-> `shared/skills/running-locally-skill/SKILL.md` instead.
+> `shared/skills/running-locally/SKILL.md` instead.
 >
 > Related, already-curated docs (not duplicated here — read directly when relevant):
 > `Knowledge Repo/docs/Custom Flow knowledge/` (BOM, Pagination & Global Filter, Upload
 > framework), `Knowledge Repo/docs/patterns/` (Angular / Spring Boot coding patterns),
 > `Knowledge Repo/docs/standards/coding-standards.md`, `Knowledge Repo/docs/Testing/testing.md`.
+
+## Contents
+
+- [1. System shape](#1-system-shape)
+- [2. UI monolith model — read this before touching lifetrenz-core](#2-ui-monolith-model--read-this-before-touching-lifetrenz-core)
+- [3. Backend services — one-line map](#3-backend-services--one-line-map)
+- [4. Environments](#4-environments)
+- [5. AI agent investigation workflow](#5-ai-agent-investigation-workflow)
+- [6. Databases at a glance](#6-databases-at-a-glance)
+- [7. Technology stack](#7-technology-stack)
 
 ## 1. System shape
 
@@ -65,7 +73,7 @@ build/serve configurations** (`opd-clinical-dev`, `mis-dev`, `rcm-dev`, `adt-dev
 `inpatient-dev`, `settings-dev`, `physiotherapy-dev`, `anesthesia-dev`,
 `operation-theatre-dev`, …) — each configuration bundles a different subset of
 the `projects/*` libraries into a deployable entry point. See
-running-locally-skill (`shared/skills/running-locally-skill/SKILL.md`) for how to actually run one.
+running-locally (`shared/skills/running-locally/SKILL.md`) for how to actually run one.
 
 Each `projects/<name>` folder is its **own independent git repository**, checked
 out inside `lifetrenz-core/projects/<name>` with its own `.git` pointing at
