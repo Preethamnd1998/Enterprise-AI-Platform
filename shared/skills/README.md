@@ -38,6 +38,7 @@ skills only while enabled (`shared/optional/<id>/skills/`); the Knowledge Graph 
 | `testing-fixes` | Testing a fix before its MR: independent BE/UI layers, sanitized fixture, read-only real-data checks, report | `shared/playbooks/testing-playbook.md` |
 | `fix-plan` | An evidence-backed, review-gated Fix Plan for a Redmine ticket (lths-mgmt's own `fix-plan` wins there) | none |
 | `plan-review` | Reviewing and scoring a plan 0-100 with a fixed rubric; loaded by `/plan-reviewer` | none |
+| `menu-icon-design` | Menu icons in the FDM / Settings-gear style: 40x40 SVGs, approved palette, validator script, preview-sheet comparison | none |
 
 ### Feature patterns (Lifetrenz-specific, maintained here)
 
