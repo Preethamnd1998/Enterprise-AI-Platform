@@ -16,7 +16,7 @@ for (const file of files) {
   const svg = readFileSync(file, 'utf8');
   const errs = [], warns = [];
   const name = basename(file);
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*\.svg$/.test(name)) errs.push('filename is not lowercase kebab-case');
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*\.svg$/.test(name)) warns.push('filename must be exactly the menu/application identifierCode or the icon will not render: confirm it');
   if (!/<svg[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(svg)) errs.push('missing xmlns');
   if (!/viewBox="0 0 40 40"/.test(svg)) errs.push('viewBox is not "0 0 40 40"');
   if (!/<svg[^>]*\swidth="40"/.test(svg) || !/<svg[^>]*\sheight="40"/.test(svg)) warns.push('width/height are not 40');

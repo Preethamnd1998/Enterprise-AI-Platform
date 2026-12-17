@@ -238,6 +238,10 @@ A sprite containing only hidden symbols is not acceptable as the final preview f
 
 ## 7. Naming Convention
 
+> **Lifetrenz runtime override:** the apps load `menu-icons/<identifierCode>.svg` and
+> `applications/<identifierCode>.svg`, so a deployed icon must be named exactly the menu, submenu or
+> application `identifierCode`. The kebab-case names below apply only to design drafts and examples.
+
 Use lowercase kebab-case filenames.
 
 Examples:

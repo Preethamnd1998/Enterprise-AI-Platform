@@ -16,7 +16,7 @@ Colour/dimension reference asset: [references/settings-gear.svg](references/sett
 
 | Rule | Value |
 |---|---|
-| File | standalone SVG, `width="40" height="40" viewBox="0 0 40 40"`, lowercase kebab-case name (`all-tickets.svg`) |
+| File | standalone SVG, `width="40" height="40" viewBox="0 0 40 40"`, **named exactly the menu/submenu/application `identifierCode`** (`<identifierCode>.svg`) or it will not render |
 | Background | transparent |
 | Artwork size | about 32-36 px of the 40 px canvas, centred, not touching edges |
 | Primary colours | blue `#3865D0`, green `#009345`, yellow `#FFBA00`, accent green `#00AC47` |
@@ -25,13 +25,42 @@ Colour/dimension reference asset: [references/settings-gear.svg](references/sett
 | Style | small, colourful, semi-illustrated: main object + supporting element + small details + layered shapes + subtle highlights |
 | Forbidden | Font Awesome / Material / Lucide / monochrome / emoji art, heavy shadows, many gradients, rasters, external URLs or fonts, colours outside the palette |
 
+## How icons load in the applications
+
+Icons are **not bundled in each app**. The sidebar and launcher build the URL from the menu or application
+record's `identifierCode` (set in Settings, returned by the access-rights API), so the **file name must equal
+the identifier**:
+
+| Where | URL built | Code (FDM, WAPP `front-desk`) |
+|---|---|---|
+| Menu and submenu items (every level) | `environment.iconPath + 'menu-icons/' + identifierCode + environment.iconType` | `src/app/base/service/access-rights.service.ts` (`getApplicationAccess`, `buildHierarchy`), rendered by `src/app/layout/app.menuitem.component.ts` as `<img [src]="item.img">` |
+| Application (launcher and top bar) | `environment.iconPath + 'applications/' + identifierCode + environment.iconType` | `src/app/layout/app.topbar.component.ts`, `src/app/base/components/home/home.component.ts` |
+| Fallback when the file 404s | `applications/SETTINGS.svg` (the gear) | `onImgError` in the same components |
+
+- `iconType` is `.svg` in every environment; `iconPath` is the shared assets host (`.../lt-assets/` in dev, `''` in prod
+  with assets served alongside). The icons live in that assets store as `menu-icons/<identifierCode>.svg` and
+  `applications/<identifierCode>.svg`; no app code changes when an icon is added.
+- A missing or misnamed file is silent: the item shows the Settings gear. After adding an icon, open the menu and confirm it
+  is not the gear.
+- Each icon is shown by `<img>` at 1.75rem (28 px) inside the menu row, so it must work standalone with no CSS,
+  no `currentColor` and no dependency on the page (another reason for explicit HEX fills).
+
+**Naming rule (hard):** an icon renders only if its file name is the `identifierCode` of the menu, submenu or
+application it belongs to, exactly as stored (case included; codes can be upper case, like the fallback
+`SETTINGS.svg`). Any other name, including the standard's kebab-case examples, loads nothing and shows the gear.
+
+- Get the exact `identifierCode` of every menu, submenu and application before drawing; never guess one.
+- Name each file `<identifierCode>.svg` from the start, not only at delivery.
+- List `menu label -> identifierCode -> file` in the pack README.
+- One icon used by several identifiers ships as a copy under each name.
+
 ## Steps
 
 1. **Inspect the references first** (mandatory): the FDM menu icons (primary style reference), the
    Settings gear `references/settings-gear.svg` (colour and dimension reference) and the existing
    Support menu SVGs. Find them in the UI repo's assets; if they are not reachable, ask the user for the
    path instead of guessing. Do not redraw the reference icons; the Settings icon is reused as supplied.
-2. **List the menu items** and pick the clearest object per function (the standard's table is
+2. **List the menu items with their `identifierCode`s** (see above) and pick the clearest object per function (the standard's table is
    a design hint, not mandatory drawings: Dashboard = small dashboard with coloured panels, Reports =
    document with analytics chart, Assign = two users with arrows, Masters = layered data stack).
 3. **Draw each icon** with native SVG shapes and paths, explicit HEX fills, meaningful IDs. Match the
@@ -45,7 +74,7 @@ Colour/dimension reference asset: [references/settings-gear.svg](references/sett
 6. **Deliver**: individual SVGs, a sprite only if requested (reusable `<symbol>` per icon with unique IDs,
    defs included, a *visible* preview grid in the root SVG, opens directly in Chrome, works via
    `<use href="sprite.svg#id"/>`; a hidden-symbols-only sprite is not acceptable), the preview sheet,
-   a ZIP of everything and a short README (filenames and usage).
+   a ZIP of everything and a short README (filenames, the label -> `identifierCode` -> file mapping, and where to upload: `menu-icons/` for menu and submenu items, `applications/` for applications).
 
 ## Done when
 
