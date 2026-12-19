@@ -23,7 +23,7 @@ import { SearchFilterEvent } from "@lifetrenz/core-ui-lib";
 import { AppData } from "@lifetrenz/core-ui-lib";
 import { UserData } from "@lifetrenz/core-ui-lib";
 import { ArtifactUtils } from "@lifetrenz/core-ui-lib";
-import { LtPaginatorService } from "src/app/data/service/lt-paginator.service";
+import { LtPaginatorService } from "@lifetrenz/core-ui-lib";
 import { SearchMenuService } from "@lifetrenz/core-ui-lib";
 // adjust relative imports to the owning library:
 import { ConponentSearchService } from "__LIB_ALIAS__/lib/service/conponent-search.service";

@@ -2,8 +2,8 @@
 
 ## TypeScript
 ```ts
-import { LtPaginatorService } from "src/app/data/service/lt-paginator.service";
-import { LtPaginationComponent } from "src/app/lt-components/lt-pagination/lt-pagination.component";
+import { LtPaginatorService } from "@lifetrenz/core-ui-lib";
+import { LtPaginationComponent } from "@lifetrenz/core-ui-lib";
 
 @Component({
   selector: "app-__feature__-list",

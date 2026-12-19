@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
-import { PageDTO } from "src/app/data/model/page-dto";
-import { LtPaginationComponent } from "src/app/lt-components/lt-pagination/lt-pagination.component";
+import { PageDTO } from "@lifetrenz/core-ui-lib";
+import { LtPaginationComponent } from "@lifetrenz/core-ui-lib";
 
 /**
  * Independent pagination state for ONE paged list. NOT in the reference code (the reference shares

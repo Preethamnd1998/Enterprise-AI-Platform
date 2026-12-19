@@ -35,7 +35,7 @@ HTTP call. Sending a label to the backend silently matches nothing.
   check the sibling endpoints of the service you are in; stay consistent with them).
 - Never return raw Spring `Page<T>` / `PagedModel`.
 
-UI mirror: `src/app/data/model/page-dto.ts` → `{ totalPages, currentPageNo, currentPageSize, total }`.
+UI mirror: `core-ui-lib src/lib/data/model/page-dto.ts` → `{ totalPages, currentPageNo, currentPageSize, total }`.
 
 ## 3. UI consumption
 
