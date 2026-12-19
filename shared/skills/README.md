@@ -36,6 +36,7 @@ skills only while enabled (`shared/optional/<id>/skills/`); the Knowledge Graph 
 |---|---|---|
 | `orchestrating-redmine-tasks` | Running one Redmine task with orchestrator, worker and reviewer sessions across repositories | `shared/playbooks/orchestration-playbook.md` |
 | `testing-fixes` | Testing a fix before its MR: independent BE/UI layers, sanitized fixture, read-only real-data checks, report | `shared/playbooks/testing-playbook.md` |
+| `clean-coding-standards` | How code must look each time code is written or changed: core clean-code rules, comments, one short reference per stack (Java/Spring, PostgreSQL/Mongo, Angular, React) | `shared/standards/` (detail only) |
 | `fix-plan` | An evidence-backed, review-gated Fix Plan for a Redmine ticket (lths-mgmt's own `fix-plan` wins there) | none |
 | `plan-review` | Reviewing and scoring a plan 0-100 with a fixed rubric; loaded by `/plan-reviewer` | none |
 | `menu-icon-design` | Menu icons in the FDM / Settings-gear style: 40x40 SVGs, approved palette, validator script, preview-sheet comparison | none |
@@ -94,3 +95,4 @@ Every skill's `reference/` folder is now `references/`.
 | `global-filter-pagination`, `global-filter`, `pagination` | Built from the All Appointments reference screen; records where standards and knowledge disagree with source |
 | `bulk-upload-module` | §13–§14 of `shared/knowledge/custom-flows/upload/core-upload-framework-architecture.md` (4.17.0) |
 | `orchestrating-redmine-tasks`, `testing-fixes` | Entry skills for the two playbooks (4.17.0) |
+| `clean-coding-standards` | Sampled from core-service, ipd-clinical-service, core-ui-lib, lifetrenz-core and front-desk (keep/correct lists); the lightweight write-time entry to `shared/standards/` |
