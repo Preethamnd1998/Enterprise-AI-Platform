@@ -15,7 +15,8 @@ Part of the `settings-redis-indexeddb-cache` skill; read [SKILL.md](../SKILL.md)
 
 ### 5.1 `SettingsCacheDB` — the one shared IndexedDB store
 
-Already built, in core (`src/app/base/service/settings-cache-db.ts`) — **do not create a second
+Already built, in core-ui-lib (`src/lib/base/service/settings-cache-db.ts`, imported from
+`@lifetrenz/core-ui-lib`) — **do not create a second
 IndexedDB store for a new domain.** Add a new record under a new `cacheKey` in this same store.
 
 ```typescript
@@ -36,7 +37,7 @@ error. If you need to inspect what's cached, this store is also what backs the a
 
 ### 5.2 `SettingsCacheServiceType` / `SettingsCacheType` — the extensible registry constants
 
-`src/app/base/api/settings-cache-type-constant.ts`. Add one entry per new backend service you
+core-ui-lib `src/lib/base/api/settings-cache-type-constant.ts`. Add one entry per new backend service you
 onboard, and one entry per new settings payload type:
 
 ```typescript
@@ -62,7 +63,7 @@ naturally scoped (per-site, per-customer, etc. — see Section 7 before assuming
 ### 5.3 The consuming service (one per domain, drop-in `ApiCallBack`-compatible)
 
 This is the ONLY thing a screen calls. Real, complete example
-(`src/app/base/service/clinical-settings-cache.service.ts`), adapt names for your domain:
+(core-ui-lib `src/lib/base/service/clinical-settings-cache.service.ts`), adapt names for your domain:
 
 ```typescript
 @Injectable({ providedIn: 'root' })
@@ -164,7 +165,7 @@ own callback unchanged (see the real `user-management.service.ts` for the full p
 
 ### 5.5 `AppSettingsCacheBootstrap` — register your domain, don't build a new bootstrapper
 
-`src/app/base/service/app-settings-cache-bootstrap.service.ts`. Add one entry to its registry:
+core-ui-lib `src/lib/base/service/app-settings-cache-bootstrap.service.ts`. Add one entry to its registry:
 
 ```typescript
 private get registry(): SettingsCacheBootstrapEntry[] {

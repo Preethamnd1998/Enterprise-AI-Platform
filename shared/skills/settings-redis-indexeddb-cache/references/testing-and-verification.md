@@ -68,10 +68,10 @@ cross-tenant data.
 
 ### 9.3 Multi-project dev-server memory constraint
 
-This codebase's local dev server cannot run more than one heavy clinical/settings module at a time
-(`ng serve` memory limits observed locally). Toggle `src/app/app-routing.module.ts` to exactly one
-module active, full `taskkill` + restart the dev server (`npm run start-hybrid`) between testing
-different modules — a webpack dev-server watcher can miss a **brand-new file's** creation
+Each module now runs in its own shell app (`ui/<app>`), so start only the app under test
+(`npm run start-hybrid` in that app); there is no `app-routing.module.ts` toggle any more. To test a
+core-ui-lib change before it is published, build the library and link or pack it into that one app
+(see running-locally). Fully restart the dev server between apps and after adding files — a webpack dev-server watcher can miss a **brand-new file's** creation
 entirely (confirmed this session); a full process restart is the only reliable way to pick one up.
 Editing an EXISTING file is picked up by the normal watcher fine; only brand-new files need this.
 

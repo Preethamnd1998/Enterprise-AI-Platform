@@ -19,28 +19,35 @@ skill document is describing, not illustrative pseudocode.
 - `src/main/java/.../service/ClinicalComponentService.java` — interface method declaration.
 - `src/main/java/.../controller/UserMgmtController.java` — `GET /clinical/components/sync`.
 
-**Frontend** (`lifetrenz-core`, core / app-wide):
-- `src/app/base/service/settings-cache-db.ts` — `SettingsCacheDB`.
-- `src/app/base/api/settings-cache-type-constant.ts` — `SettingsCacheServiceType` / `SettingsCacheType`.
-- `src/app/base/api/common-api-constant.ts` — `CLINICAL_COMPONENT_TREE_SYNC_GET` constant.
-- `src/app/base/service/clinical-settings-cache.service.ts` — the consuming service.
-- `src/app/base/service/app-settings-cache-bootstrap.service.ts` — the login-time warm registry.
-- `src/app/base/service/app.service.ts` — where the bootstrap is actually invoked
-  (`onResult()`'s `UM_USER_PROFILE_` case, right after `autoCheckAndClearAccessRightsCache()`).
-- `src/app/layout/app.topbar.component.ts` / `.html` — the Cache Management debug panel
+**Frontend** (`@lifetrenz/core-ui-lib`, app-wide; repo `ui/ui-library/core-ui-lib`, all exported from
+`src/public-api.ts`):
+- `src/lib/base/service/settings-cache-db.ts` — `SettingsCacheDB`.
+- `src/lib/base/api/settings-cache-type-constant.ts` — `SettingsCacheServiceType` / `SettingsCacheType`.
+- `src/lib/base/api/common-api-constant.ts` — `CLINICAL_COMPONENT_TREE_SYNC_GET` constant.
+- `src/lib/base/service/clinical-settings-cache.service.ts` — the consuming service.
+- `src/lib/base/service/app-settings-cache-bootstrap.service.ts` — the login-time warm registry.
+- `src/lib/base/service/app.service.ts` — where the bootstrap is actually invoked
+  (`onResult()`'s `UM_USER_PROFILE_` case, `this.appSettingsCacheBootstrap.init()` right after
+  `autoCheckAndClearAccessRightsCache()`).
+- Also there: `access-rights-cache.service.ts`, `ipd-settings-cache.service.ts`,
+  `clinical-component-effective-cache.service.ts`.
+- `src/lib/layout/app.topbar.component.ts` / `.html` — the Cache Management debug panel
   (`loadIndexedDBList()`, `checkSettingsCacheSync()`).
 
-**Frontend** (settings-module screens, `projects/settings`):
-- `src/lib/data/master/service/user-management/user-management.service.ts` —
+**Frontend** (settings screens, shell app `ui/settings`):
+- `src/app/settings/data/master/service/user-management/user-management.service.ts` —
   `getClinicalComponents()` (settings-module's own copy of the read-cache pattern, shares the same
   `cacheKey` as the core `ClinicalSettingsCacheService`) and `wrapSaveCallbackForCacheRefresh()`
   (the save-response cache-refresh pattern, Section 5.4).
 
 **Frontend** (migrated patient-facing consumers — the concrete "how to migrate a screen" examples):
-- `projects/inpatient/.../clinical-station/clinical-station.component.ts`
-- `projects/emergency/.../encounter-summary/patient-banner.component.ts`
-- `projects/opd-clinical/.../consult/consult-q/consult-q.component.ts`
-- `projects/daycare-clinical/.../in-patient/patient-banner.component.ts`
+- er-clinical: `src/app/emergency/modules/encounter-summary/patient-banner.component.ts`
+- opd-clinical: `src/app/opd-clinical/module/consult/consult-q/consult-q.component.ts`
+- er-clinical: `src/app/emergency/modules/Discharge/Discharge-Planning/Discharge-Planning/Discharge-Planning.component.ts`
+- The old inpatient `clinical-station` and daycare `in-patient/patient-banner` examples were not
+  carried into the ipd-clinical and daycare shells (checked 2026-12-19).
+- Maintenance, daycare and ipd-clinical still hold stale `src/app/base/` copies (last changed
+  2026-10); do not extend them — import from `@lifetrenz/core-ui-lib`.
 
 **Plan/history documents** (`MY PLANS/Customize-Consult-Screen-Speciality-Concurrent-Overwrite-Fix/`):
 - `03-CACHE-SYNC-FIX-PLAN.md` §4 — original architecture spec.

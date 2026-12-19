@@ -17,6 +17,15 @@ metadata:
 
 ---
 
+
+> **Where the frontend lives (since 2026-12-14).** The app-wide cache code is in the private npm
+> package `@lifetrenz/core-ui-lib` (repo `ui/ui-library/core-ui-lib`, `src/lib/...`), exported from its
+> `src/public-api.ts`. Apps import it from `@lifetrenz/core-ui-lib`, never from an app's own `src/app/base` copy.
+> Module screens live in their shell app (`ui/<app>/src/app/<module>`), not in `projects/<module>`.
+> core-ui-lib is a published package: a change there needs a new version and a re-pin in each app, so
+> change it only when the shared cache itself must change. A new settings domain normally needs only
+> its registry entry and type constant there; screen migrations stay in the shell app.
+
 ## SECTION 1 — SKILL IDENTITY
 
 This skill exists because the platform has many "settings" domains (clinical-component mandatory
@@ -188,7 +197,8 @@ writing) through the full pipeline.
 
 6. **Add constants**: a `SettingsCacheServiceType` entry for the owning service, a
    `SettingsCacheType` entry for the payload, a new endpoint constant in `common-api-constant.ts`
-   (or your project's own API-constant file if it lives outside core).
+   (core-ui-lib's `src/lib/base/api/common-api-constant.ts`, or the shell app's own API-constant file
+   when the endpoint is used by that app only).
 7. **Write the consuming service** (Section 5.3), matching the EXACT `type` constant and result
    shape the domain's existing consumers already expect — read their current `onResult`/`case`
    handling first.
