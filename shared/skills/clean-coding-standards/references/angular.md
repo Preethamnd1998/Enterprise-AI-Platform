@@ -28,6 +28,8 @@ front-desk `src/app/front-desk-management`). Detail: `shared/standards/frontend/
 - Prettier: 4 spaces, single quotes, width 120, trailing commas. Run Prettier on the files you change
   only (front-desk files are often not formatted; do not reformat untouched lines).
 - `--lt-*` CSS tokens (core-ui-lib `styles/lt-tokens.css`) and rem sizes.
+- Contextual help on every screen: a new screen, or a screen whose UI you correct, gets page help (basic
+  and full) by the `contextual-help` skill.
 
 ## Naming and files
 

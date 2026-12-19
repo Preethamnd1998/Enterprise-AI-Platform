@@ -50,7 +50,7 @@ skills only while enabled (`shared/optional/<id>/skills/`); the Knowledge Graph 
 | `pagination` | The `lt-pagination` footer, `{data, page}` contract, multiple paginators per page | same |
 | `audit-logging` | `@Audited` / `@Auditable` / Kafka audit trail, old/new values, timezone display, history UI | none |
 | `notification-links` | A notification deep link end to end (notification-service, tiny URL, Mobility link, NotiShell) | `custom-flows/approval-notifications/` |
-| `contextual-help` | The "?" contextual help button and dialog, pixel-identical to `lib-ccc-help` | none |
+| `contextual-help` | Contextual help on every screen: a "?" with basic help in a popover and full, searchable help in a wide side panel, per page, section or field; required on new screens and UI corrections | none |
 | `settings-redis-indexeddb-cache` | The Redis dirty-check + IndexedDB cache for Settings-driven data | none |
 | `browser-print-header-footer` | Multi-page browser print with a repeating header and pinned footer | none |
 | `bulk-upload-module` | An Excel bulk-upload module on the core upload framework | `custom-flows/upload/` |

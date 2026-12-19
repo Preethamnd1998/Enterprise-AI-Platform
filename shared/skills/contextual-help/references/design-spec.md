@@ -1,146 +1,73 @@
-# Design Spec — extracted from `lib-ccc-help`
-
-Every value below is taken verbatim from
-`ccc-help.component.html/.scss` and `clinical-component-config.component.ts`
-(`novel/his-ehr/ui/settings`, `src/app/settings/module/clinical-component-config/`, `development`).
+# Design spec
 
 ## Contents
 
-- [1. Trigger button](#1-trigger-button)
-- [2. Placement (host card header)](#2-placement-host-card-header)
-- [3. Dialog shell](#3-dialog-shell)
-- [4. Body](#4-body)
-- [5. Sections — fixed order, icon, colour, visibility](#5-sections--fixed-order-icon-colour-visibility)
-- [6. Content model (TypeScript)](#6-content-model-typescript)
-- [7. Behaviour](#7-behaviour)
-- [8. Accessibility add-ons (allowed, do not change visuals)](#8-accessibility-add-ons-allowed-do-not-change-visuals)
+- Why this pattern
+- Sizes and layout
+- Tokens
+- Behaviour
+- Accessibility
 
-## 1. Trigger button
+## Why this pattern
 
-| Property | Value |
-|---|---|
-| Component | `<p-button>` (PrimeNG ButtonModule) |
-| Icon | `pi pi-question-circle` |
-| Shape / style | `[rounded]="true" [text]="true"` (icon-only, transparent, round hover) |
-| Tooltip | `pTooltip="Help"`, `tooltipPosition="left"` |
-| Click | `(onClick)="open()"` → `visible = true` |
+Current help systems use progressive disclosure: a short answer next to the control, and the full
+answer in a panel that stays open beside the work (Salesforce "Help for this page", the Atlassian help
+panel, Microsoft Fluent teaching popovers, Pendo and WalkMe resource centres). The old Lifetrenz dialog
+was a 50rem modal: it covered the screen that it explained and had one fixed set of 7 sections. This
+pattern replaces it.
 
-No label, no severity, no custom size — it inherits the primary text colour of the card header.
+## Sizes and layout
 
-## 2. Placement (host card header)
-
-```html
-<p-card class="col-12 animation-duration-1000 shadow-3">
-  <ng-template pTemplate="header">
-    <div class="flex justify-content-between align-items-center p-3 bg-primary-50 border-round-top">
-      <div class="justify-content-left flex align-items-center">
-        <i class="pi pi-sliders-h text-primary text-2xl mr-3"></i>
-        <label class="text-xl font-semibold text-primary">Screen title</label>
-      </div>
-      <div class="justify-content-right">
-        <lib-xxx-help [activeTab]="helpTab"></lib-xxx-help>
-      </div>
-    </div>
-  </ng-template>
-  ...
-</p-card>
-```
-
-- Header strip: `bg-primary-50`, `p-3`, `border-round-top`, flex space-between, vertically centred.
-- Left: feature icon (`text-primary text-2xl mr-3`) + title label (`text-xl font-semibold text-primary`).
-- Right: the help component, nothing else is required beside it (extra header actions may sit
-  in the same right div, help last/right-most).
-- Header mirrors `lib-apply-followup-rules` card header (icon + coloured bar) for consistency.
-
-## 3. Dialog shell
-
-| Property | Value |
-|---|---|
-| `[(visible)]` | `visible` |
-| `[modal]` | `true` |
-| `[style]` | `{ width: '50rem' }` |
-| `[breakpoints]` | `{ '960px': '90vw' }` |
-| `[dismissableMask]` | `true` |
-| `styleClass` | `<prefix>-help-dialog` |
-
-### Dialog header (custom `pTemplate="header"`)
-
-```
-[ badge ]  Title (content[key].title)
-           CONTEXTUAL HELP (subtitle)
-```
-
-| Element | Class | Style |
+| Part | Size | Notes |
 |---|---|---|
-| Header bar | `.p-dialog-header` | `background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%); padding: 1.1rem 1.5rem` |
-| Close icon | `.p-dialog-header-icon` | `color:#fff`; hover `background: rgba(255,255,255,.15); color:#fff` |
-| Content area | `.p-dialog-content` | `padding: 0` |
-| Badge | `.<p>-help-badge` | 2.25rem circle, `rgba(255,255,255,.18)` bg, white, `font-size 1.1rem`, flex-centred, `flex-shrink:0`; icon `pi pi-info-circle` |
-| Title | `.<p>-help-title` | white, 600, `1.05rem`, `line-height 1.3` |
-| Subtitle | `.<p>-help-subtitle` | `rgba(255,255,255,.75)`, `.75rem`, `letter-spacing .02em`, uppercase; fixed text "Contextual help" |
-| Layout | wrapper | `flex align-items-center gap-3`; text in `flex flex-column` |
+| Page trigger | PrimeNG rounded text button, `pi pi-question-circle` | Last item in the page or card header |
+| Section trigger | Same, `size="small"` (`isCompact`) | In the tab, panel or step header |
+| Field tip | `pi pi-info-circle`, `--lt-font-label` | After the label text |
+| Basic popover | `min(24rem, 100vw - 2rem)` wide | Anchored to the trigger; closes on outside click and Esc |
+| Full panel | `min(36rem, 100vw)`; wide mode `min(64rem, 100vw)` | Right side, not modal, page stays usable and scrollable |
+| Full panel on a screen under 36rem | 100vw | Comes from the `min()` |
+| Section card | padding `0.875rem 1rem`, gap `0.75rem` | One per section that has content |
+| Media grid | columns `minmax(14rem, 1fr)` | Wide mode shows more columns |
 
-## 4. Body
+Full panel layout, top to bottom: header (eyebrow "Help for this page" or "Help for this section",
+title, widen/narrow button, close), sticky tools (search, contents chips), section cards in catalogue
+order.
 
-| Element | Style |
+## Tokens
+
+All colours and radii come from core-ui-lib `styles/lt-tokens.css`; dark mode follows by itself.
+
+| Use | Token |
 |---|---|
-| `.<p>-help-body` | `max-height: 65vh; overflow-y:auto; padding: 1.25rem 1.5rem 1.5rem; display:flex; flex-direction:column; gap:1.1rem` |
-| `.<p>-help-section` | card: `background var(--surface-card,#fff)`, `border 1px solid var(--surface-border,#e2e8f0)`, `border-radius 10px`, `padding .9rem 1.1rem 1rem` |
-| section `h4` | flex, gap `.5rem`, `margin 0 0 .6rem`, `.92rem`, `700`, `color var(--text-color,#1e293b)` |
-| `p, ul, ol` | `margin:0`; `ul/ol`: `padding-left 1.2rem`, flex column, gap `.35rem`; `li line-height 1.45` |
-| `.<p>-help-rules` | `background #fffbeb; border-color #fde68a` (amber) |
-| `.<p>-help-notes` | `background #fef2f2; border-color #fecaca` (red) |
-| `.<p>-help-field` | flex column, gap `.1rem`, padding `.4rem 0`; consecutive rows separated by `1px dashed var(--surface-border,#e2e8f0)` |
-| `.<p>-help-field-name` | `600`, `.85rem`, `#0f766e` |
-| `.<p>-help-field-desc` | `.85rem`, `var(--text-color-secondary,#64748b)`, `line-height 1.4` |
-| FAQ answer | `<p class="m-0 text-color-secondary">` inside `p-accordionTab [header]="q"` |
+| Trigger and section icons | `--lt-primary` |
+| Panel surface / header | `--lt-surface` / `--lt-head-bg`, `--lt-head-text` |
+| Text / secondary text | `--lt-ink` / `--lt-ink-muted` |
+| Borders / table rows | `--lt-border` / `--lt-border-row` |
+| Contents chips | `--lt-primary-soft`, `--lt-primary-border`, `--lt-primary-strong`, `--lt-radius-pill` |
+| Business rules card, basic key rules | `--lt-warn-soft`, `--lt-warn-border`, `--lt-warn-icon` |
+| Important notes card | `--lt-danger-soft`, `--lt-danger-border` |
+| Status tones | `info` primary, `success`, `warn`, `danger`, `neutral` soft + text tokens |
+| Font sizes | `--lt-font-title` (panel title), `--lt-font-name` (card titles), `--lt-font-body`, `--lt-font-label`, `--lt-font-head` |
+| Radii / shadow | `--lt-radius-card`, `--lt-radius-control`, `--lt-shadow-menu` |
 
-## 5. Sections — fixed order, icon, colour, visibility
+No hex colours, no gradients, no px sizes (borders of `1px` are the one exception).
 
-| # | Heading text | Icon | Icon colour (inline `style="color:…"`) | Element | Section class | Shown when |
-|---|---|---|---|---|---|---|
-| 1 | About this tab | `pi pi-bookmark` | `#2563eb` | `<p>` | — | always |
-| 2 | How to use | `pi pi-list-check` | `#0d9488` | `<ol>` | — | always |
-| 3 | Field descriptions | `pi pi-tags` | `#7c3aed` | name/desc rows | — | `fields.length` |
-| 4 | Business rules | `pi pi-shield` | `#b45309` | `<ul>` | `<p>-help-rules` | `rules.length` |
-| 5 | Examples | `pi pi-lightbulb` | `#0891b2` | `<ul>` | — | `examples.length` |
-| 6 | Important notes | `pi pi-exclamation-triangle` | `#dc2626` | `<ul>` | `<p>-help-notes` | `notes.length` |
-| 7 | FAQs / Troubleshooting | `pi pi-comments` | `#475569` | `p-accordion` | — | `faqs.length` |
+## Behaviour
 
-Heading 1 reads "About this tab" in a tabbed screen. For a single (non-tabbed) screen use the
-template switch `aboutHeading` (default "About this tab"; set "About this screen" when not tabbed).
+- Click "?" → basic popover. "Open full help" closes the popover and opens the full panel.
+- The full panel is not modal: the user can read the steps and work on the screen at the same time.
+- Widen/narrow button switches 36rem ↔ 64rem; the choice lasts until the panel is closed.
+- Search filters the sections by their text; the contents chips follow the filter; an empty result says
+  so. Clearing the search shows all sections again.
+- A contents chip scrolls its section into view (smooth, `scroll-margin-top` keeps it under the sticky tools).
+- Section help opens the topic of that section; its full panel shows that topic.
+- Help never calls an API, never changes the screen state and never blocks the screen.
 
-Icon colours are semantic and intentionally inline; do not move them to the SCSS or alter them.
+## Accessibility
 
-## 6. Content model (TypeScript)
-
-```ts
-export interface XxxHelpSection {
-  title: string;                                   // dialog title (usually the tab name)
-  about: string;                                   // 2-4 sentence purpose paragraph
-  howTo: string[];                                 // ordered steps
-  fields: { name: string; description: string }[]; // label → meaning
-  rules: string[];                                 // enforced business rules
-  examples: string[];                              // concrete scenarios
-  notes: string[];                                 // warnings / gotchas
-  faqs: { q: string; a: string }[];                // troubleshooting Q&A
-}
-export type XxxHelpTab = "a" | "b";
-export const XXX_HELP_CONTENT: Record<XxxHelpTab, XxxHelpSection> = { a: A, b: B };
-```
-
-All eight fields are mandatory in the type (use `[]` for none) so the template never null-checks.
-
-## 7. Behaviour
-
-- `visible=false` initially; `open()` sets true; `p-dialog` two-way binding handles close
-  (X, ESC, mask click).
-- Content switches reactively when host changes `activeTab`; dialog is closed during switch so no
-  in-dialog state to preserve.
-- Responsive: below 960px viewport width the dialog is 90vw.
-- Tooltip text is the only visible label — keep exactly "Help".
-
-## 8. Accessibility add-ons (allowed, do not change visuals)
-
-- `ariaLabel="Help"` on the p-button is allowed.
-- Body is natural document order (headings → lists), no extra ARIA required.
+- Trigger `aria-label="Help for <title>"`; field tip has `tabindex="0"` and an `aria-label` with the tip text.
+- Popover and panel close with Esc and give focus back to the trigger (PrimeNG default).
+- Headings in order: panel title `h2`, section titles `h3`, task titles `h4`.
+- Tables have `th scope="col"`; images have `alt`; videos have `controls` and an `aria-label`.
+- Status chips show their label as text; colour is never the only signal.
+- Contents chips are `<button>` elements with a visible focus ring (`--lt-focus`).

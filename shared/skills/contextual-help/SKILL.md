@@ -1,106 +1,98 @@
 ---
 name: contextual-help
-description: "Adds or reviews the contextual help '?' button and dialog on a Lifetrenz Angular/PrimeNG screen, pixel-identical to lib-ccc-help: icons, gradient header, placement, typed content model, copy guide, templates and QA checklist. Use when a screen needs a help dialog or info button, or when porting contextual help to another module."
+description: "Adds, corrects or reviews contextual help on a Lifetrenz Angular/PrimeNG screen: a '?' that opens basic help in a quick popover and full help in a wide, searchable side panel, scoped to the page, a section or a field, with a typed content model for every kind of information (steps, fields, rules, statuses, shortcuts, troubleshooting, FAQs, related screens, media). Use when building a new screen, correcting a screen's UI, adding a help or info button, or migrating the old 50rem help dialog."
 ---
 
-# Contextual Help Skill
+# Contextual help
 
-One consistent, self-contained, copy-pasteable help pattern for every screen. The visual and
-structural truth is the reference implementation below — **do not redesign it**, clone it.
+Every screen tells the user what it is for and how to use it, without leaving the screen. Help has two
+depths and three scopes.
 
-## Reference implementation (source of truth)
+| Depth | Opens in | Holds | Read time |
+|---|---|---|---|
+| **Basic** | Popover anchored to the "?" (`p-overlayPanel`, 24rem) | One-sentence summary, up to 3 key steps, up to 3 key rules, "Open full help" | 10 seconds |
+| **Full** | Right side panel (`p-sidebar`, not modal, 36rem, expand to 64rem, full width on small screens) | Search, contents chips, and all sections that have content (catalogue below) | As long as needed |
 
-Repo: `novel/his-ehr/ui/settings` (the settings shell app) — branch `development`
-Folder: `src/app/settings/module/clinical-component-config/`
+| Scope | Trigger | Opens |
+|---|---|---|
+| **Page** | "?" at the right end of the page or card header | Basic; full from its link |
+| **Section** (tab, panel, step, grid) | Small "?" in the section header | Basic of the section; full panel scrolled to the section topic |
+| **Field** | `pi pi-info-circle` after the label, `pTooltip` | One sentence. Only for fields whose meaning or format is not obvious |
 
-| File | Role |
-|---|---|
-| `clinical-component-config.component.ts` | Host shell. Places `<lib-ccc-help [activeTab]="helpTab">` in the p-card header; maps tab index → help key (`HELP_TAB_BY_INDEX`) and updates `helpTab` in `(onChange)` |
-| `ccc-help/ccc-help.component.ts` | Standalone help component: `@Input() activeTab`, `visible`, `content`, `open()` |
-| `ccc-help/ccc-help.component.html` | "?" button + `p-dialog` with 7 fixed sections |
-| `ccc-help/ccc-help.component.scss` | Gradient header, badge, section cards, rules/notes tints, field rows |
-| `ccc-help/ccc-help-content.ts` | `CccHelpSection` interface + one const per tab + `CCC_HELP_CONTENT` map |
+## When it is required
 
-Read these (via gitlab-reader `get_file_contents`, ref `development`) only if a template below
-leaves a doubt. Templates here are already extracted verbatim.
+- **Every new screen**: page help with basic and full content, in the same MR.
+- **Every UI correction** of a screen: if the screen has no help, add page help; if it has the old
+  50rem dialog, migrate it (see [placement-guide.md](references/placement-guide.md#migrating-the-old-dialog)).
+- **Complex sections** (tabs, a form with more than 8 fields, a multi-step flow, a grid with row
+  actions): section help too.
+- A screen change that changes behaviour updates the help content in the same MR.
+
+If a fact for full help cannot be confirmed, ship basic help plus the full sections you can confirm,
+and list the open questions in the MR description. Never invent a rule.
 
 ## Workflow
 
-1. **Resolve scope** — which screen, is it tabbed or single, which module/library folder. Use the
-   placement table in `references/placement-guide.md`. Never scan the repo; open the host
-   component and its template only.
-2. **Gather content facts** — from the screen's own code (form fields, validators, enable/disable
-   rules, permission checks), its Redmine story/BRD/plan, and the user. Never invent business
-   rules. If a rule can't be confirmed, drop it or ask — see `references/content-authoring-guide.md`.
-3. **Generate the 4 files** from `templates/` into `<feature-folder>/<prefix>-help/`:
-   - `help-content.ts.tpl` → `<prefix>-help-content.ts`
-   - `help.component.ts.tpl` → `<prefix>-help.component.ts`
-   - `help.component.html.tpl` → `<prefix>-help.component.html`
-   - `help.component.scss.tpl` → `<prefix>-help.component.scss`
-   - optional `help.component.spec.ts.tpl` → `<prefix>-help.component.spec.ts`
-   Replace placeholders (table below). Keep HTML structure, classes, icons, colours, dialog
-   props exactly as in the templates.
-4. **Wire into the host** — follow `templates/host-integration.md.tpl` (import, header slot,
-   tab-key mapping).
-5. **Verify** — run the checklist in `references/qa-checklist.md`; build/serve only the touched
-   module; test only the new help spec (scoped-testing rule).
+```
+- [ ] 1. Scope: the screen, its sections, its non-obvious fields. Open the host component and template only.
+- [ ] 2. Facts: from the code (fields, validators, enable/disable rules, permissions, statuses,
+         error messages), the Redmine story or plan, and the user. See references/content-authoring-guide.md.
+- [ ] 3. Generate the files from templates/ into <feature-folder>/<prefix>-help/ (placeholders below).
+- [ ] 4. Write <prefix>-help-content.ts: one topic for the page, one per complex section.
+- [ ] 5. Wire into the host (templates/host-integration.md.tpl): page "?", section "?", field tips.
+- [ ] 6. Verify with references/qa-checklist.md; run only the new help spec and the touched module.
+```
+
+| Read | When |
+|---|---|
+| [references/design-spec.md](references/design-spec.md) | Layout, sizes, tokens, behaviour, accessibility |
+| [references/content-authoring-guide.md](references/content-authoring-guide.md) | Section catalogue, fact sources, copy rules |
+| [references/placement-guide.md](references/placement-guide.md) | Where each trigger goes per screen shape; migrating the old dialog |
+| [references/qa-checklist.md](references/qa-checklist.md) | Before the MR |
 
 ## Placeholders
 
-| Placeholder | Example (CCC) | Rule |
+| Placeholder | Example | Rule |
 |---|---|---|
-| `__PREFIX__` | `ccc` | short kebab feature key, unique in the library |
-| `__Pascal__` | `Ccc` | PascalCase of prefix |
-| `__SELECTOR__` | `lib-ccc-help` | `<lib-or-app-prefix>-<prefix>-help` (lib- in code that came from a ui-library repo, app- in new shell-app code) |
-| `__KEYS__` | `"configuration" \| "components" \| "import" \| "history"` | union of help keys; single-screen → `"main"` |
-| `__SCREEN__` | `Clinical Component Configuration` | human name, used in comments only |
-| `__PREFIX_UPPER__` | `CCC` | UPPER_SNAKE of prefix (content map const `CCC_HELP_CONTENT`) |
-| `__DEFAULT_KEY__` | `configuration` | first/default help key (`main` for single screens) |
-| `__KEY_CONST__` | `CONFIGURATION` | UPPER_SNAKE const per key; duplicate the const block for each extra key and add it to the content map |
+| `__PREFIX__` | `diet-order` | kebab feature key, unique in the app |
+| `__Pascal__` | `DietOrder` | PascalCase of the prefix |
+| `__PREFIX_UPPER__` | `DIET_ORDER` | UPPER_SNAKE of the prefix |
+| `__SELECTOR__` | `app-diet-order-help` | the app's selector prefix + `-<prefix>-help` |
+| `__SCREEN__` | `Diet Orders` | human screen name |
+| `__KEYS__` | `'page' \| 'orders' \| 'history'` | union of topic keys; `'page'` always exists |
 
-## The pattern in one screen (do not deviate)
+## Section catalogue (full help)
 
-- **Trigger**: `p-button`, icon `pi pi-question-circle`, `[rounded]="true" [text]="true"`,
-  tooltip `Help` at `left`. Sits at the **right end of the card header**, in a
-  `justify-content-right` div, opposite the title block.
-- **Dialog**: modal, `width: 50rem`, `breakpoints { '960px': '90vw' }`, `dismissableMask` true,
-  `styleClass="<prefix>-help-dialog"`.
-- **Header**: teal→blue gradient `linear-gradient(135deg,#0f766e 0%,#0369a1 100%)`, white round
-  badge with `pi pi-info-circle`, white title, uppercase small subtitle "Contextual help".
-- **Body**: scrollable (`max-height: 65vh`), stack of rounded section cards with a coloured
-  `h4` icon each. Order is fixed: About → How to use → Field descriptions → Business rules
-  (amber tint) → Examples → Important notes (red tint) → FAQs (PrimeNG accordion).
-- **Empty sections are hidden** (`*ngIf …length`), About and How to use always render.
-- **Content is data**, never HTML in the template: typed `HelpSection` objects in a separate
-  `-help-content.ts`, keyed by tab.
+Fixed order; a section shows only when it has content. **Overview** is required.
 
-Full token tables (colours, spacing, fonts, icons per section) → `references/design-spec.md`.
-Copy rules and question-writing → `references/content-authoring-guide.md`.
-Where/how to place on different screen shapes → `references/placement-guide.md`.
+Overview · Before you start (roles, permissions, set-up) · How to (one or more tasks with steps) ·
+Fields (name, meaning, required, format, example) · Business rules · Statuses and colours ·
+Actions and buttons · Keyboard shortcuts · Examples · Troubleshooting (problem, cause, fix) ·
+Important notes · FAQs · Related screens · Images and videos · What's new.
 
 ## Hard rules
 
-- Standalone component, `ChangeDetection` default (as reference), imports exactly:
-  `CommonModule, ButtonModule, DialogModule, TooltipModule, AccordionModule`.
-- No new colours, icons, fonts or dialog sizes. If a screen truly needs a variant, ask first.
-- No API calls, no state beyond `visible`; help must work offline and never block the screen.
-- Static copy only. No PHI, no tenant/customer names, no environment-specific values.
-- Copy must be verifiable against the screen's real behaviour (rules = what the code enforces).
-- One help component per screen/shell, not per tab; tab switch changes the **key**, not the
-  component.
-- Respect cross-module import rules (e.g. emergency must not import `@inpatient`; copy the
-  files locally rather than importing across modules).
-- Do not use `::ng-deep` outside the single `:host ::ng-deep .<prefix>-help-dialog` block
-  (required because the p-dialog is appended outside the component host).
-- Coding standards: load `~/.claude/standards/coding-standards.md` + `frontend/component.md`
-  before generating; follow the repo's quote style (double quotes in the settings library).
+- Content is data in `<prefix>-help-content.ts`, typed by the `HelpTopic` interface. No help text in
+  the HTML template.
+- No API calls and no state other than open/closed, expanded and the search text. Help works offline
+  and never blocks the screen (the side panel is not modal).
+- Look from core-ui-lib tokens only (`--lt-*`), sizes in rem. No new hex colours, gradients or fonts.
+- Static copy: no patient data, no customer or tenant names, no environment values.
+- Each rule in help is a rule that the code enforces or the story states.
+- One help component per screen; sections use the same component with another `topicKey`.
+- `::ng-deep` only inside the one `:host ::ng-deep .<prefix>-help-*` block (overlay and sidebar are
+  appended to the body).
+- Imports: `CommonModule, FormsModule, ButtonModule, OverlayPanelModule, SidebarModule, AccordionModule,
+  InputTextModule, TooltipModule`.
+- Code style: the `clean-coding-standards` skill (Angular reference).
 
 ## Output to the user
 
-List files created, host edit (file + lines), help keys and their sources of truth for each
-rule, and which checklist items were run. Keep it short.
+Files created, host edits (file and lines), topic keys and the source of each rule, sections left
+empty and why, open questions, checklist items run.
 
 ## Related
 
+- `clean-coding-standards` (Angular), the repo's UI style skill (lths-sandbox `fdm-ui-style`).
 - Standards: `shared/standards/frontend/component.md`, `shared/standards/frontend/custom-components.md`.
-- `testing-fixes`: the test pass this skill's checks run inside (`shared/playbooks/testing-playbook.md`).
+- `testing-fixes` for the test pass.

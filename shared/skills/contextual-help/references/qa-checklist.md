@@ -1,39 +1,30 @@
-# QA Checklist — Contextual Help
+# QA checklist
 
-## Visual parity with reference (`lib-ccc-help`)
-- [ ] Trigger is `pi pi-question-circle`, rounded text button, tooltip "Help" on the left
-- [ ] Trigger sits in the right end of the card header strip (`justify-content-right`)
-- [ ] Dialog 50rem wide, 90vw below 960px, modal, closes on mask click / X / ESC
-- [ ] Header gradient teal→blue, white badge with `pi pi-info-circle`, white title, uppercase "Contextual help" subtitle, white close icon with hover tint
-- [ ] Body scrolls at 65vh; sections are rounded cards with 1.1rem gaps
-- [ ] Section order: About → How to use → Field descriptions → Business rules (amber) → Examples → Important notes (red) → FAQs (accordion)
-- [ ] Section icons and colours exactly per `design-spec.md §5`
-- [ ] Empty sections hidden; About and How to use always shown
-- [ ] Dark/other theme: card uses `--surface-card` / `--surface-border` vars (rules/notes tints remain fixed, as in reference)
+```
+Content
+- [ ] Page topic exists with basic.summary and full.overview; each complex section has a topic.
+- [ ] Each rule, status and error in help matches the code or the story (source noted in the MR).
+- [ ] No TODO, no patient, customer or environment data, no help text in the HTML.
+- [ ] Field tips match the Fields rows word for word.
 
-## Behaviour
-- [ ] Tab switch (tabbed screens) changes dialog content/title; first tab default is correct
-- [ ] Key map length equals tab count; conditional tabs handled
-- [ ] Help opens with no network calls, no console errors
-- [ ] Multiple openings/closings keep scroll at top (dialog re-created on open)
-- [ ] Works inside every context the host is reused (e.g. OP/IP/ER/DC)
+Look (light and dark theme)
+- [ ] Page "?" is the last header item; section "?" sits in its section header.
+- [ ] Basic popover 24rem; full panel 36rem, wide 64rem, full width on a narrow window.
+- [ ] Only --lt-* tokens and rem sizes; no hex, gradient or px (except 1px borders).
+- [ ] Rules card amber, notes card red, status chips match the screen's status colours.
 
-## Content
-- [ ] Every rule/field/FAQ verified against code or BRD (source noted)
-- [ ] Labels quoted exactly as on screen
-- [ ] FAQ questions are in user voice and cover the 6 families (authoring guide §2)
-- [ ] No PHI, tenant names, versions, dates, URLs, ticket numbers
-- [ ] Strings use escaped `\"`, no HTML/markdown/emoji
+Behaviour
+- [ ] "Open full help" closes the popover and opens the panel; the screen stays usable beside it.
+- [ ] Search filters sections and chips; clearing restores them; no-match text shows.
+- [ ] Contents chips scroll to their section below the sticky tools.
+- [ ] Esc closes popover and panel; focus goes back to the trigger.
+- [ ] No network call when help opens (DevTools Network tab).
 
-## Code
-- [ ] Standalone component; imports exactly Common/Button/Dialog/Tooltip/Accordion modules
-- [ ] Files: `<prefix>-help.component.{ts,html,scss}` + `<prefix>-help-content.ts` in `<prefix>-help/`
-- [ ] Selector prefix matches library (`lib-` / `app-`), unique class prefix `<prefix>-help-*`
-- [ ] Only one `::ng-deep` block (dialog class); no global style leaks
-- [ ] Host diff minimal (import, header div, key map)
-- [ ] No cross-module restricted imports (e.g. emergency ↛ `@inpatient`)
-- [ ] Lint + build of touched module pass
+Accessibility
+- [ ] Trigger, field tips and chips are reachable by Tab and have accessible names.
+- [ ] Headings h2 → h3 → h4; tables have column headers; images have alt text.
 
-## Tests (scoped — only the new spec)
-- [ ] `<prefix>-help.component.spec.ts` from template passes
-- [ ] Do not run or fix unrelated pre-existing specs
+Tests
+- [ ] The help spec passes (topics complete, no TODO, search, wide toggle, aria-label).
+- [ ] The touched module builds; existing specs of the host still pass.
+```

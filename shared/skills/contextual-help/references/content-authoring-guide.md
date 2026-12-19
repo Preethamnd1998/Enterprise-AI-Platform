@@ -1,121 +1,78 @@
-# Content Authoring Guide
-
-How the reference help is written (CCC, 4 tabs) and the rules to reproduce that quality on any
-screen. Copy is data in `<prefix>-help-content.ts`.
+# Content authoring guide
 
 ## Contents
 
-- [1. Where facts come from (in order)](#1-where-facts-come-from-in-order)
-- [2. Section-by-section recipe](#2-section-by-section-recipe)
-- [3. Style rules](#3-style-rules)
-- [4. Per-tab / per-mode differences](#4-per-tab--per-mode-differences)
-- [5. Maintenance](#5-maintenance)
-- [6. Anti-patterns](#6-anti-patterns)
+- Where facts come from
+- Basic help
+- Full help, section by section
+- Copy style
+- Scope: page, section, field
+- Maintenance
+- Do not
 
-## 1. Where facts come from (in order)
+## Where facts come from
 
-1. The screen's own code: form controls, validators, `disabled`/`*ngIf` rules, save handlers,
-   cascade logic, permission checks, API error handling.
-2. Redmine story / BRD / PLAN.md for the screen.
-3. The user (product owner / QA) for anything unverifiable.
+In this order. Never invent a business rule; if you cannot confirm it, leave it out and list it as an
+open question in the MR.
 
-Never write a rule you can't point to. In the PR/summary list the source for each rule.
+1. The screen's code: form controls and validators (required, min, max, pattern), enable and disable
+   conditions, `*ngIf` on buttons, permission and role checks, status enums and their colours, error
+   and toast messages, keyboard handlers.
+2. The backend the screen calls: validation and business exceptions (they become Troubleshooting rows).
+3. The Redmine story, BRD or plan of the feature.
+4. The user or the module owner.
 
-## 2. Section-by-section recipe
+## Basic help
 
-### title
-Tab/screen name only ("Configuration", "History"). The dialog subtitle "Contextual help" is
-fixed by the template.
+- `summary`: one sentence, starts with a verb or "Use this screen to …". At most 25 words.
+- `keySteps`: up to 3 steps for the main task, in order.
+- `keyRules`: up to 3 rules that users most often break or ask about.
+- Everything in basic help is also in full help.
 
-### about (always)
-2–4 sentences. Pattern: **what it controls/shows → for whom → scoped by what → key precedence
-rule**.
-> "Controls which clinical note components … a Doctor or Nurse can Access, Edit, or must treat as
-> Mandatory — per Care Setting …, Clinical Type …, and configuration level …. Settings made at a
-> higher level apply to every level below it unless a lower level overrides them."
+## Full help, section by section
 
-### howTo (always, ordered)
-- 3–6 imperative steps, user-visible UI wording in **exact label text**, buttons in quotes.
-- One action per step; include the consequence when non-obvious
-  ("…copies the resolved values as a starting point and makes the grid editable").
-- Quote on-screen messages exactly: `"Resolved from Customer (read-only here)"`.
+| Section | Field | Write |
+|---|---|---|
+| Overview (required) | `overview` | 2–4 sentences: what the screen does, who uses it, what it changes downstream |
+| Before you start | `prerequisites` | Roles or permissions, settings or masters that must exist, prior steps |
+| How to | `tasks` | One task per user goal ("Place a diet order", "Cancel an order"); numbered steps, one action each |
+| Fields | `fields` | Name as on screen, meaning, `isRequired`, format, example. Only fields that need words |
+| Business rules | `rules` | What the system enforces: limits, dependencies, locks, time windows |
+| Statuses and colours | `statuses` | Each status label, what it means, its tone (matches the screen's colour) |
+| Actions and buttons | `actions` | Each button or menu action and its effect, including irreversible ones |
+| Keyboard shortcuts | `shortcuts` | Keys as text (`Ctrl + S`) and what they do |
+| Examples | `examples` | Short real-life scenarios with sample values (no patient data) |
+| Troubleshooting | `troubleshooting` | The exact error or symptom, its cause, the fix the user can do |
+| Important notes | `notes` | Clinical or financial cautions, data that cannot be undone |
+| FAQs | `faqs` | Real questions (from tickets, support, users), answer in 1–3 sentences |
+| Related screens | `related` | Screens used before or after this one, with a route when the user can open it |
+| Images and videos | `media` | Annotated screenshot or short clip; `alt` text says what it shows |
+| What's new | `whatsNew` | Version and change, only for changes that alter how users work; keep the last 3 |
 
-### fields (name → description)
-- `name` = the exact column/field label (add role in brackets when it differs:
-  "Access (Doctor Specialty)").
-- Description = what it means + dependency/side-effect in one sentence
-  ("Turning Access off also clears Mandatory …", "Requires Access to be on").
-- Cover every input, column, filter and badge/tag a user sees. Skip pure layout.
+## Copy style
 
-### rules (amber box)
-- Rules the system **enforces** — dependencies, cascades, overwrites, defaults, limits,
-  permission constraints, legacy-parity exceptions.
-- State as a fact, present tense, no hedging.
-- Mention irreversible/cascading effects here.
+- Second person, present tense, active voice: "Select the ward", not "The ward should be selected".
+- Use the label text exactly as the screen shows it, in bold-free plain text.
+- One idea per sentence; at most 20 words per step.
+- Units, time zone and formats in full: "Date of birth (DD/MM/YYYY)", "Amount in INR".
+- Clinical terms as the users say them; expand an abbreviation the first time.
+- No marketing words, no "simply", "just", "easy".
 
-### examples
-- 1–3 concrete scenarios with real-looking names (component names, levels) and the outcome.
-- Show the *effect*, not just the action ("… every Site under that Region now sees HPI as
-  unavailable").
-- No real patient/customer/site names.
+## Scope: page, section, field
 
-### notes (red box)
-- Gotchas that cause support tickets: read-only states, destructive actions, automatic refresh,
-  expected-not-an-error messages, data-loss conditions.
-- Keep to 1–3 bullets; if everything is "important", nothing is.
+- Page topic (`page`): the whole screen. Required.
+- Section topic: only what is in that section; the page topic links to it in Overview or How to.
+- Field tip: one sentence, the same text as the field's row in Fields. Use it only when the label alone
+  can be misread (codes, units, dependencies, irreversible choices).
 
-### faqs (accordion, question as header)
-Write the question **in the user's voice, as they'd type it into a ticket**:
-- "Why can't I tick Mandatory?"
-- "I created a rule here but the Components tab still shows the old list — why?"
-- "I don't see a change I just made — why?"
-- "Can I undo an import after confirming?"
-- "Does a change here affect past patient notes?"
+## Maintenance
 
-Mandatory FAQ families to consider for every screen (include those that apply):
-1. **Why is X disabled / not clickable / missing?** (dependencies, permissions, state)
-2. **Why didn't my change save / show?** (staged edits, filters, date defaults, refresh)
-3. **Can I undo / what happens to existing data?** (reversibility, history impact)
-4. **What's the difference between A and B?** (levels, types, statuses)
-5. **Why do I see changes I didn't make?** (cascade, import, background jobs)
-6. **Does this affect other modules/care settings?** (scope boundaries)
+- A change to a validator, permission, status, button or message updates the help in the same MR.
+- The spec checks that each topic has a summary and an overview and that no `TODO` is left.
 
-Answers: 1–3 sentences, start with the direct answer, then the remedy
-("Check …", "Use …", "Switch to …").
+## Do not
 
-## 3. Style rules
-
-- Plain business language; domain terms exactly as shown on screen (Customer / Region / Site,
-  Access / Edit / Mandatory). Define abbreviations once (OP/IP/ER/DC) where first used.
-- Active voice, present tense, short sentences. Em dash (—) for clauses, curly-free ASCII quotes
-  escaped as `\"` in TS strings.
-- Long strings split with `+` across lines (as the reference does) — keep each line ≤ ~120 chars.
-- No HTML, no markdown, no emojis, no links to internal URLs, no ticket numbers.
-- No PHI, no environment/tenant specifics, no version numbers, no dates.
-- No marketing tone, no "simply/just/easy".
-- No duplicate facts across sections; rules explain *what is enforced*, notes explain *what to
-  watch out for*, FAQ answers *specific confusions*.
-- Keep each tab's help to roughly: 3–6 howTo, 3–7 fields, 2–5 rules, 1–3 examples, 1–3 notes,
-  3–6 FAQs. Smaller screens may omit fields/rules/examples/notes (use `[]`); About + How to use
-  are never omitted.
-
-## 4. Per-tab / per-mode differences
-
-- If behaviour differs by mode (e.g. DISCHARGE only exposes Mandatory, Doctor vs Nurse columns),
-  state it as an explicit rule and label fields with the role in brackets.
-- Cross-tab effects (retire on Components → grid refresh on Configuration) belong in `notes` of
-  the originating tab and an FAQ on the affected tab.
-
-## 5. Maintenance
-
-- Help content changes in the **same PR** as the behaviour it describes.
-- When removing/renaming a label, grep the content file for the old label.
-- Keep keys stable; adding a tab = add key to the union, content const, host index map.
-
-## 6. Anti-patterns
-
-- Restating the UI ("Click Save to save").  → say the consequence.
-- Vague rules ("Be careful when editing").  → state the enforced behaviour.
-- Question headers that are statements ("Mandatory is disabled").  → "Why can't I tick Mandatory?"
-- Documenting features not shipped yet.
-- Copy that contradicts the legacy screen's behaviour without saying so.
+- Do not copy the help text into the HTML template.
+- Do not describe a rule that the code does not enforce.
+- Do not put patient, customer or environment data in examples or images.
+- Do not add a section only to fill it; empty sections stay empty and are hidden.

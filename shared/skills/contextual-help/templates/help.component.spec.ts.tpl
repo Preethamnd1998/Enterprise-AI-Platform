@@ -1,43 +1,62 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { NoopAnimationsModule } from "@angular/platform-browser/animations";
-import { __Pascal__HelpComponent } from "./__PREFIX__-help.component";
-import { __PREFIX_UPPER___HELP_CONTENT } from "./__PREFIX__-help-content";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
-describe("__Pascal__HelpComponent", () => {
-  let fixture: ComponentFixture<__Pascal__HelpComponent>;
-  let component: __Pascal__HelpComponent;
+import { __Pascal__HelpComponent } from './__PREFIX__-help.component';
+import { __PREFIX_UPPER___HELP_CONTENT } from './__PREFIX__-help-content';
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [__Pascal__HelpComponent, NoopAnimationsModule] }).compileComponents();
-    fixture = TestBed.createComponent(__Pascal__HelpComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+describe('__Pascal__HelpComponent', () => {
+    let fixture: ComponentFixture<__Pascal__HelpComponent>;
+    let component: __Pascal__HelpComponent;
 
-  it("starts closed and opens on open()", () => {
-    expect(component.visible).toBeFalse();
-    component.open();
-    expect(component.visible).toBeTrue();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [__Pascal__HelpComponent, NoopAnimationsModule],
+        }).compileComponents();
 
-  it("renders the help trigger with the question-circle icon", () => {
-    const btn = fixture.nativeElement.querySelector("p-button");
-    expect(btn).toBeTruthy();
-    expect(btn.innerHTML).toContain("pi-question-circle");
-  });
+        fixture = TestBed.createComponent(__Pascal__HelpComponent);
+        component = fixture.componentInstance;
+        component.ngOnChanges();
+        fixture.detectChanges();
+    });
 
-  it("has complete content for every key (About + How to use never empty)", () => {
-    for (const [key, section] of Object.entries(__PREFIX_UPPER___HELP_CONTENT)) {
-      expect(section.title).withContext(key).toBeTruthy();
-      expect(section.about).withContext(key).toBeTruthy();
-      expect(section.howTo.length).withContext(key).toBeGreaterThan(0);
-    }
-  });
+    it('shows the page topic by default', () => {
+        expect(component.topic).toBe(__PREFIX_UPPER___HELP_CONTENT.page);
+    });
 
-  it("renders the section matching the active key when opened", () => {
-    component.open();
-    fixture.detectChanges();
-    const text = document.body.textContent ?? "";
-    expect(text).toContain(__PREFIX_UPPER___HELP_CONTENT[component.activeTab].title);
-  });
+    it('has basic help and an overview for every topic', () => {
+        Object.values(__PREFIX_UPPER___HELP_CONTENT).forEach((topic) => {
+            expect(topic.basic.summary.trim().length).toBeGreaterThan(0);
+            expect(topic.full.overview.trim().length).toBeGreaterThan(0);
+        });
+    });
+
+    it('has no TODO text left in the content', () => {
+        expect(JSON.stringify(__PREFIX_UPPER___HELP_CONTENT)).not.toContain('TODO');
+    });
+
+    it('lists only sections that have content, overview first', () => {
+        expect(component.visibleSections[0].id).toBe('overview');
+        component.visibleSections.forEach((section) => {
+            const value = component.topic.full[section.id];
+            expect(Array.isArray(value) ? value.length : value).toBeTruthy();
+        });
+    });
+
+    it('filters sections by the search text and restores them when cleared', () => {
+        const allCount = component.visibleSections.length;
+        component.onSearchChange('zzz-no-match');
+        expect(component.visibleSections.length).toBe(0);
+        component.onSearchChange('');
+        expect(component.visibleSections.length).toBe(allCount);
+    });
+
+    it('toggles the wide panel', () => {
+        component.toggleWide();
+        expect(component.isWide).toBeTrue();
+    });
+
+    it('gives the trigger an accessible name', () => {
+        const button: HTMLElement = fixture.nativeElement.querySelector('button');
+        expect(button.getAttribute('aria-label')).toContain(component.topic.title);
+    });
 });

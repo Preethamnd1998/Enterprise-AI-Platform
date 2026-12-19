@@ -1,60 +1,69 @@
-# Host integration — add to the screen's shell component
+# Wiring __SELECTOR__ into __SCREEN__
 
-## 1. Imports
+## 1. Import
 
 ```ts
-import { __Pascal__HelpComponent } from "./__PREFIX__-help/__PREFIX__-help.component";
-import { __Pascal__HelpTab } from "./__PREFIX__-help/__PREFIX__-help-content";
-// add __Pascal__HelpComponent to the standalone `imports: [...]` array (or the NgModule's imports)
+import { __Pascal__HelpComponent } from './__PREFIX__-help/__PREFIX__-help.component';
+
+@Component({
+    // standalone host
+    imports: [/* … */, __Pascal__HelpComponent],
+})
 ```
 
-## 2. Header slot (p-card header, right end)
+For an NgModule host, add `__Pascal__HelpComponent` to the module's `imports`.
 
-Reference markup (`clinical-component-config.component.ts`). Keep the host's own title block;
-only add the right-hand div.
+## 2. Page help: right end of the page or card header
 
 ```html
-<p-card class="col-12 animation-duration-1000 shadow-3">
-  <ng-template pTemplate="header">
-    <div class="flex justify-content-between align-items-center p-3 bg-primary-50 border-round-top">
-      <div class="justify-content-left flex align-items-center">
-        <i class="pi pi-<feature-icon> text-primary text-2xl mr-3"></i>
-        <label class="text-xl font-semibold text-primary">{{ title }}</label>
-      </div>
-      <div class="justify-content-right">
-        <__SELECTOR__ [activeTab]="helpTab"></__SELECTOR__>
-      </div>
+<div class="flex align-items-center justify-content-between">
+    <div><!-- existing title block --></div>
+    <div class="flex align-items-center gap-2">
+        <!-- existing header actions -->
+        <__SELECTOR__ topicKey="page"></__SELECTOR__>
     </div>
-  </ng-template>
-  ...
-</p-card>
+</div>
 ```
 
-Single (non-tabbed) screen: drop `[activeTab]`, use
-`<__SELECTOR__ aboutHeading="About this screen"></__SELECTOR__>` and a single `"main"` key.
+The "?" is the last item of the header, after the screen's own actions.
 
-## 3. Tabbed screen: key mapping
-
-```ts
-const HELP_TAB_BY_INDEX: __Pascal__HelpTab[] = [/* "tabA", "tabB", ... in tab order */];
-
-helpTab: __Pascal__HelpTab = "<firstKey>";
-
-onTabChange(ev: { index: number }): void {
-  this.helpTab = HELP_TAB_BY_INDEX[ev.index] ?? "<firstKey>";
-  // ...existing per-tab refresh logic stays here
-}
-```
+## 3. Section help: tabs, panels, steps, grids
 
 ```html
-<p-tabView (onChange)="onTabChange($event)"> ... </p-tabView>
+<!-- Tab: put the trigger in the tab header template -->
+<p-tabPanel>
+    <ng-template pTemplate="header">
+        <span>Orders</span>
+        <__SELECTOR__ topicKey="orders" [isCompact]="true"></__SELECTOR__>
+    </ng-template>
+</p-tabPanel>
+
+<!-- Panel or fieldset -->
+<p-panel>
+    <ng-template pTemplate="icons">
+        <__SELECTOR__ topicKey="history" [isCompact]="true"></__SELECTOR__>
+    </ng-template>
+</p-panel>
 ```
 
-If the host already has an `(onChange)` handler, add the one `helpTab` line to it — do not add
-a second handler.
+Add a topic for each section key in `__PREFIX_UPPER___HELP_CONTENT`.
 
-## 4. Diff discipline
+## 4. Field tips: only for non-obvious fields
 
-- Host change = import + imports array + one header div + (tabbed) const, field, one line in the
-  handler. Nothing else.
-- Do not alter existing layout classes, titles, or tab logic.
+```html
+<label for="dietType">
+    Diet type
+    <i class="pi pi-info-circle field-tip" pTooltip="Therapeutic diets need a dietitian review before serving." tooltipPosition="top"
+        tabindex="0" aria-label="About diet type: Therapeutic diets need a dietitian review before serving."></i>
+</label>
+```
+
+Style the tip with `color: var(--lt-ink-muted); font-size: var(--lt-font-label); margin-left: 0.25rem;`.
+Import `TooltipModule` in the host. A field tip repeats the field's row in the full help "Fields" table in
+one sentence; it never holds text that the help does not have.
+
+## 5. Media
+
+Put images and videos in `src/assets/help/__PREFIX__/` and reference them as
+`assets/help/__PREFIX__/<file>` in the content file. Images: PNG or SVG, at most 1600 px wide, no
+patient data visible.
