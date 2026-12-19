@@ -27,6 +27,7 @@ per encounter. The changes were in lis-service and clinical-casesheet, verified 
 - [Shared BE/UI contract](#shared-beui-contract)
 - [Read-only real-data verification](#read-only-real-data-verification)
 - [Environment readiness: changed code vs each environment's data](#environment-readiness-changed-code-vs-each-environments-data)
+- [PROD release guardrails](#prod-release-guardrails)
 - [Resources and scope](#resources-and-scope)
 - [Templates](#templates)
 - [Checklists](#checklists)
@@ -471,6 +472,68 @@ The results go into the readiness table in the [test report](#test-report).
 
 ---
 
+## PROD release guardrails
+
+Every PROD release is monitored against these limits. Crossing a **stop** limit halts the release and it
+is rolled back automatically, so a change that can push any of them is a release blocker, not a
+follow-up. Check them for every code change, RCA, fix plan and test pass, not only at release time.
+
+| Signal | Warning | Stop |
+|---|---|---|
+| PG primary connections (limit 500) | 420 | 450 |
+| PG read replica connections | 80% | 90% |
+| Services waiting for a DB connection | after 2 min | after 5 min |
+| Node memory (db-0, db-1, app-0/1/2) | 90% | 95% |
+| Services not at full strength | more than 3 at once | any one short for 10 min |
+| Pod restarts or OOMKills during the release | 1 | 2 |
+| API response time (every endpoint) | over 1 s | over 2 s: the request is closed / terminated |
+
+**API response time is strict.** Every API must answer within 1 s, and 2 s is the hard maximum: a
+request still running at 2 s is closed, so the caller gets an error, not a late answer. Measure server
+time on real data volume (not only an empty local DB) for every changed or newly called endpoint, and
+treat anything over 1 s as a defect to fix before the MR (index, pagination, projection, fewer round
+trips, async / background job), not as a known gap.
+
+What in a change moves each signal:
+
+- **API response time:** new or changed queries without a supporting index, unpaginated lists, loading
+  whole documents or collections, N+1 calls, extra Feign / HTTP hops in the request path, synchronous
+  report / file / export generation, waiting on a DB connection (see DB waits).
+
+- **PG connections / DB waits:** Hikari pool size changes, new or longer transactions, connections held
+  across Feign / HTTP / Kafka calls, new consumers or schedulers, N+1 or slow queries, connection leaks,
+  reads newly routed to the replica, Flyway DDL that locks a big table, batch jobs at startup.
+- **Node memory / OOMKills:** unbounded lists or caches, whole-collection loads, large report / file /
+  export generation in memory, heap or container limit changes.
+- **Full strength / restarts:** startup failures (new required config or secret, Flyway failure at boot,
+  bean wiring), readiness / liveness probe changes, slower startup than the probe allows, crash loops.
+
+How to check (read-only):
+
+- Measure the changed query's time and rows on real data (see
+  [Read-only real-data verification](#read-only-real-data-verification)); `pg_explain` for plans,
+  `pg_table_activity` for current connections and locks on the target environment.
+- For Flyway: estimate table size and whether the statement takes an exclusive lock.
+- Startup: the full-context load test (`@SpringBootTest`) passes with the new configuration.
+- Compare with the base code on the same data, as in
+  [Environment readiness](#environment-readiness-changed-code-vs-each-environments-data).
+
+Record the result in the test report:
+
+| Signal | Can this change move it? | Why / evidence | Verified? |
+|---|---|---|---|
+| PG primary connections | No / Yes | … | Yes / not run |
+| PG replica connections | | | |
+| DB connection waits | | | |
+| Node memory | | | |
+| Full strength | | | |
+| Restarts / OOMKills | | | |
+| API response time (≤ 1 s, max 2 s) | | measured server time per endpoint | |
+
+Write "not run" when a signal was not verified; never mark it safe without evidence.
+
+---
+
 ## Resources and scope
 
 ### Check memory first
@@ -668,6 +731,13 @@ contract <OpenAPI / CDC updated | no contract: gap>.
 - [ ] Base code vs changed code vs ground truth on the same window; every difference explained.
 - [ ] Data / config the change newly needs is present, or listed as a deploy prerequisite.
 - [ ] Readiness table filled in.
+
+**PROD release guardrails**
+- [ ] Each guardrail signal (PG primary / replica connections, DB waits, node memory, full strength,
+      restarts / OOMKills) assessed for this change, with evidence or "not run".
+- [ ] Flyway / pool / startup / memory-heavy changes measured on real data before the MR.
+- [ ] Every changed or newly called API answers within 1 s on real data volume; none near 2 s (closed
+      at 2 s).
 
 **Every MR branch**
 - [ ] Steps above rerun on V2-QA and on the development cherry-pick.
