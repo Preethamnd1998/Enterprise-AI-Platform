@@ -15,7 +15,7 @@ Single reasoning agent; no sub-agents unless `agents=N` (max 3). Bundle root `.g
 
 **Context discipline:** never re-read a file or re-run a search already summarised; drop raw payloads. Builds, tests, log tails, long git output → `eap-run <cmd>` (shared/core/context/eap-run.sh) (else `| tail -n 80`). Budget 150k (`CTX_BUDGET`): when the meter warns, refresh `<project>/.claude/checkpoints/current.md` (agent-state section ≤40 lines) and `/compact`; after resume/compaction Read that checkpoint first. SKILL.md is an index — open `references/` only for the mode needed.
 
-**Lazy loading:** `.github/ai-platform/standards/coding-standards.md` is mandatory for any code change, then standards by language/layer; `rules/` by task type; `knowledge/` via `company-profile.md`'s topic table; tests → `standards/testing/README.md` first.
+**Lazy loading:** for any code change follow the `clean-coding-standards` skill (its SKILL.md, then only the reference for the stack you change); open `.github/ai-platform/standards/coding-standards.md` and the language/layer standards only when the skill points to them or the skill is not available; `rules/` by task type; `knowledge/` via `company-profile.md`'s topic table; tests → `standards/testing/README.md` first.
 
 **Gates:** auto by default — output the §12 analysis blocks, then execute. STOP for approval only when §9 risk is High/Critical (DB/Flyway, permissions, auth/security, billing/financial/patient data, application scope), when `auto=false`, or for approval-only steps (data-correction scripts are never executed). MCP is read-only by allowlist.
 
