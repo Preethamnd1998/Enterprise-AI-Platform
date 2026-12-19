@@ -2,6 +2,10 @@
 
 Part of the `browser-print-header-footer` skill; read [SKILL.md](../SKILL.md) first.
 
+> `<app>/projects/clinical-casesheet` and `<app>/projects/patient-lib` are submodules (repos
+> `ui/ui-library/clinical-casesheet`, `ui/ui-library/patient-lib`) in each shell that uses them, e.g.
+> `opd-clinical`, `front-desk`. They were under lifetrenz-core before 2026-12-14.
+
 ## Contents
 
 - [1. The original bug report](#1-the-original-bug-report)
@@ -23,14 +27,14 @@ Screenshots on Redmine #49419 showed, when printing a multi-page casesheet repor
 The user separately pointed at a **working reference** — `NonOtProcedureReportComponent` (the "Non OT Results" eye-icon print preview in Front Desk Management → Reports) — where the header and footer render correctly on every page.
 
 **Components fixed:**
-1. `ProcedureSummaryComponent` — `procedure-summary.component.ts` / `.html` / `.scss` (`lifetrenz-core/projects/clinical-casesheet/src/module/case-sheet/procedure-summary/`)
-2. `PacPrintOutComponent` — `pac-print-out.component.ts` / `.html` / `.scss` (`lifetrenz-core/projects/clinical-casesheet/src/module/case-sheet/casesheet-component/pac-print-out/`)
+1. `ProcedureSummaryComponent` — `procedure-summary.component.ts` / `.html` / `.scss` (`<app>/projects/clinical-casesheet/src/module/case-sheet/procedure-summary/`)
+2. `PacPrintOutComponent` — `pac-print-out.component.ts` / `.html` / `.scss` (`<app>/projects/clinical-casesheet/src/module/case-sheet/casesheet-component/pac-print-out/`)
 
 **Reference (working) component used as the model:**
-`NonOtProcedureReportComponent` — `lifetrenz-core/projects/patient-lib/src/lib/patient-lib/diagnostic-results/NonOtProcedureReportComponent.component.ts` / `.html`
+`NonOtProcedureReportComponent` — `<app>/projects/patient-lib/src/lib/patient-lib/diagnostic-results/NonOtProcedureReportComponent.component.ts` / `.html`
 
 Shared header/patient-details component used by both fixed components:
-`PrintPatientDetailsComponent` — `lifetrenz-core/projects/clinical-casesheet/src/module/case-sheet/casesheet-component/print-patient-details/print-patient-details.component.ts` / `.html` / `.scss`
+`PrintPatientDetailsComponent` — `<app>/projects/clinical-casesheet/src/module/case-sheet/casesheet-component/print-patient-details/print-patient-details.component.ts` / `.html` / `.scss`
 
 ## 2. Root cause #1 — plain `window.print()` cannot repeat/pin content
 
@@ -88,8 +92,8 @@ Also harden the print timing: instead of a blind `setTimeout`, wait for each inj
 **Symptom (second regression):** After fixing the missing styles, the print preview showed the header and footer correctly repeating, but the **entire body was blank** — no patient details, no diagnosis sections, nothing.
 
 **Root cause:** Two global stylesheets, loaded app-wide, define:
-- `lifetrenz-core/src/assets/layout/styles/layout/_invoice.scss`
-- `lifetrenz-core/src/assets/layout/styles/theme/custom-styles.css`
+- `<app>/src/assets/layout/styles/layout/_invoice.scss` (each shell app has its own copy, e.g. opd-clinical)
+- `<app>/src/assets/layout/styles/theme/custom-styles.css`
 
 Both contain the identical rule:
 ```css

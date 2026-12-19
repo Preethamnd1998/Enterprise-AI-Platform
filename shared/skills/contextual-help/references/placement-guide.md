@@ -53,7 +53,7 @@ row below that matches the host screen. Always the same component, icon and tool
 
 ## Typical hosts
 
-- Settings screens (`settings` ui-library): card header strip as reference.
+- Settings screens (`settings` shell app): card header strip as reference.
 - Clinical casesheet sections: header row of the section card.
-- Support ticket management (`ui-library/support-ticket-management`): list/detail page header
+- Support ticket management (`support` shell app, `src/app/support-ticket-management/`): list/detail page header
   strip; one key per page.

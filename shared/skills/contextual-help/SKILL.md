@@ -10,8 +10,8 @@ structural truth is the reference implementation below — **do not redesign it*
 
 ## Reference implementation (source of truth)
 
-Repo: `novel/his-ehr/ui/ui-library/settings` — branch `development`
-Folder: `src/lib/module/clinical-component-config/`
+Repo: `novel/his-ehr/ui/settings` (the settings shell app) — branch `development`
+Folder: `src/app/settings/module/clinical-component-config/`
 
 | File | Role |
 |---|---|
@@ -51,7 +51,7 @@ leaves a doubt. Templates here are already extracted verbatim.
 |---|---|---|
 | `__PREFIX__` | `ccc` | short kebab feature key, unique in the library |
 | `__Pascal__` | `Ccc` | PascalCase of prefix |
-| `__SELECTOR__` | `lib-ccc-help` | `<lib-or-app-prefix>-<prefix>-help` (lib- in ui-library, app- in apps) |
+| `__SELECTOR__` | `lib-ccc-help` | `<lib-or-app-prefix>-<prefix>-help` (lib- in code that came from a ui-library repo, app- in new shell-app code) |
 | `__KEYS__` | `"configuration" \| "components" \| "import" \| "history"` | union of help keys; single-screen → `"main"` |
 | `__SCREEN__` | `Clinical Component Configuration` | human name, used in comments only |
 | `__PREFIX_UPPER__` | `CCC` | UPPER_SNAKE of prefix (content map const `CCC_HELP_CONTENT`) |

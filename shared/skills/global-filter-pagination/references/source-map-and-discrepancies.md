@@ -6,16 +6,16 @@ Verified 2026-10-27 against local clones under `/Users/preetham/Lifetrenz/Projec
 
 | Layer | File | Symbols |
 |---|---|---|
-| UI filter panel | `front-desk-management/src/lib/search/searchbar-all-appointment/searchbar-all-appointment.component.{ts,html,scss}` (GitLab project 232; also under `lifetrenz-core/projects/front-desk-management/…`) | `SearchbarAllAppointmentComponent` |
+| UI filter panel | `front-desk/src/app/front-desk-management/search/searchbar-all-appointment/searchbar-all-appointment.component.{ts,html,scss}` (repo `ui/front-desk`; the old `ui-library/front-desk-management` repo is frozen) | `SearchbarAllAppointmentComponent` |
 | UI shared form/state | `…/src/lib/service/all-appointment.service.ts` | `AllAppointmentService` (`appointmentForm`, `time[]`, `selectedIndex`, `selectedTime`, `componentFilterList`, `setFilterFormValues`, `checkDateFormValue`, `updateChipValues`) |
 | UI saved-filter client | `…/src/lib/service/conponent-search.service.ts` | `ConponentSearchService` (sic spelling) |
 | UI list host | `…/src/lib/appointment/all-appointments/all-appointments.component.{ts,html}` | `setupSearch` L1025, `handleSearch` L1077, `handleTopBarSearch` L1098, `callAppointment` L3080, `paginate` L3294, `noOfRecordChange` L3298, `onSearch` L3410, result handler L7276 |
 | UI overlay host | `…/src/lib/fdm-main/fdm-main.component.{ts,html}` | `<p-overlayPanel #searchOP>` + `<router-outlet name="searchbar">` |
-| UI event bus | `lifetrenz-core/src/app/layout/service/search-menu.service.ts` | `SearchMenuService` |
-| UI top bar | `lifetrenz-core/src/app/layout/app.topbar.component.{html,ts}` | search box, date label, `toggleArrow` |
-| UI date util | `lifetrenz-core/src/app/base/util/artifact-utils.ts` L692 | `getDateTimeFromRange` |
-| UI pagination | `lifetrenz-core/src/app/lt-components/lt-pagination/lt-pagination.component.{ts,html,css}` | `LtPaginationComponent` |
-| UI paginator state | `lifetrenz-core/src/app/data/service/lt-paginator.service.ts`, `…/data/model/page-dto.ts` | `LtPaginatorService`, `PageDTO` |
+| UI event bus | core-ui-lib `src/lib/layout/service/search-menu.service.ts` | `SearchMenuService` |
+| UI top bar | core-ui-lib `src/lib/layout/app.topbar.component.{html,ts}` | search box, date label, `toggleArrow` |
+| UI date util | core-ui-lib `src/lib/base/util/artifact-utils.ts` | `getDateTimeFromRange` |
+| UI pagination | core-ui-lib `src/lib/lt-components/lt-pagination/lt-pagination.component.{ts,html,css}` | `LtPaginationComponent` |
+| UI paginator state | core-ui-lib `src/lib/data/service/lt-paginator.service.ts`, `…/data/model/page-dto.ts` | `LtPaginatorService`, `PageDTO` |
 | UI filter models | `patient-lib/src/lib/data/model/{shared-filter-dto,filter-component-type,filter-level}.ts` | `SharedFilterDto`, `FilterComponentType`, `FilterLevel` |
 | BE controller | `ipd-service/…/ipd/opd/appointment/controller/AppointmentController.java` L442 | `getallAppointment` |
 | BE service | `…/appointment/service/impl/AppointmentServiceImpl.java` L580 | builds `PageDTO` |

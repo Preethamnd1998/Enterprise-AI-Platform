@@ -7,7 +7,7 @@ description: "Implements and debugs the Lifetrenz lt-pagination footer: 0-based 
 
 Parent: `../global-filter-pagination/SKILL.md` (HTTP contract, backend SQL/Mongo, QA).
 Filter panel: `../global-filter/SKILL.md`.
-Reference (verified 2026-10-27): `lifetrenz-core/src/app/lt-components/lt-pagination/*`, `src/app/data/service/lt-paginator.service.ts`, `src/app/data/model/page-dto.ts`;
+Reference (verified 2026-10-27): `@lifetrenz/core-ui-lib` (repo `ui/ui-library/core-ui-lib`): `src/lib/lt-components/lt-pagination/*`, `src/lib/data/service/lt-paginator.service.ts`, `src/lib/data/model/page-dto.ts` (paths re-checked 2026-12-19);
 hosts `AllAppointmentsComponent` (FDM, `paginate` L3294 / `noOfRecordChange` L3298 / `onSearch` L3410 / result L7276), `AllAdmittedPatientsComponent` (ADT).
 Backend payload: `AppointmentPagedDTO{ data, page: PageDTO }` (ipd-service).
 

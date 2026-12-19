@@ -19,12 +19,12 @@ import { OverlayPanel, OverlayPanelModule } from "primeng/overlaypanel";
 import { SplitterModule } from "primeng/splitter";
 import { ToastModule } from "primeng/toast";
 import { TooltipModule } from "primeng/tooltip";
-import { SearchFilterEvent } from "src/app/base/model/filter-event";
-import { AppData } from "src/app/base/service/app-data";
-import { UserData } from "src/app/base/service/user-data";
-import { ArtifactUtils } from "src/app/base/util/artifact-utils";
+import { SearchFilterEvent } from "@lifetrenz/core-ui-lib";
+import { AppData } from "@lifetrenz/core-ui-lib";
+import { UserData } from "@lifetrenz/core-ui-lib";
+import { ArtifactUtils } from "@lifetrenz/core-ui-lib";
 import { LtPaginatorService } from "src/app/data/service/lt-paginator.service";
-import { SearchMenuService } from "src/app/layout/service/search-menu.service";
+import { SearchMenuService } from "@lifetrenz/core-ui-lib";
 // adjust relative imports to the owning library:
 import { ConponentSearchService } from "__LIB_ALIAS__/lib/service/conponent-search.service";
 import { AppGlobalConstant } from "__LIB_ALIAS__/lib/constant/global-constant";

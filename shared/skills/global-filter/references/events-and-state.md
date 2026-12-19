@@ -2,13 +2,13 @@
 
 ## Contents
 
-- [1. SearchMenuService (`lifetrenz-core/src/app/layout/service/search-menu.service.ts`, root)](#1-searchmenuservice-lifetrenz-coresrcapplayoutservicesearch-menuservicets-root)
+- [1. SearchMenuService (core-ui-lib `src/lib/layout/service/search-menu.service.ts`, root)](#1-searchmenuservice-core-ui-lib-srcliblayoutservicesearch-menuservicets-root)
 - [2. Shared form service (`AllAppointmentService`, root) — fields to replicate](#2-shared-form-service-allappointmentservice-root--fields-to-replicate)
 - [3. Sequences](#3-sequences)
 - [4. ApiCallBack result keys used (`onResult`)](#4-apicallback-result-keys-used-onresult)
 - [5. Gotchas](#5-gotchas)
 
-## 1. SearchMenuService (`lifetrenz-core/src/app/layout/service/search-menu.service.ts`, root)
+## 1. SearchMenuService (core-ui-lib `src/lib/layout/service/search-menu.service.ts`, root)
 
 | Member | Kind | Who emits → who listens |
 |---|---|---|
@@ -25,7 +25,7 @@
 | `convertDateRangeToLabel(range)` | method | maps `[from,to]` → `Today`/`Last 24 hours`/`Last N days ago`/`Next N days`/`Custom` |
 | `AppData.isSearchVisible`, `AppData.isDateVisible` | flags | host sets true in `setupSearch`; reset when leaving (screen without filter must set false) |
 
-`SearchFilterEvent` (`src/app/base/model/filter-event`): `{ type: FilterComponentType; filterValue: string (JSON of form); isTop?: boolean }`.
+`SearchFilterEvent` (core-ui-lib `src/lib/base/model/filter-event`, imported from `@lifetrenz/core-ui-lib`): `{ type: FilterComponentType; filterValue: string (JSON of form); isTop?: boolean }`.
 
 Replay consequence: a host that subscribes to `searchBarViewEvent$` receives the **last** event immediately. The reference guards with
 `filter !== null && filter.type === FilterComponentType.<MINE>` (prevents cross-screen leakage) and keeps the replay on purpose (state

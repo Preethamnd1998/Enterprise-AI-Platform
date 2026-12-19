@@ -1,8 +1,8 @@
 import { Injectable } from "@angular/core";
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { SharedFilterDto } from "@patient-lib/lib/data/model/shared-filter-dto";
-import { ArtifactUtils } from "src/app/base/util/artifact-utils";
-import { SearchMenuService } from "src/app/layout/service/search-menu.service";
+import { ArtifactUtils } from "@lifetrenz/core-ui-lib";
+import { SearchMenuService } from "@lifetrenz/core-ui-lib";
 
 /**
  * Root-scoped state shared by the filter panel (aux router outlet) and the host list.

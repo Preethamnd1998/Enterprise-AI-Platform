@@ -27,7 +27,7 @@ Site zone data: `customer_business_site.time_zone` → `site.timeZone` → UI `u
 
 ## 3. UI time-zone stack (use it)
 
-- `TimezoneService` (`src/app/base/service/timezone.service.ts`): `effectiveTimeZone = userTimeZone ?? siteTimeZone ?? browserTimeZone`;
+- `TimezoneService` (core-ui-lib `src/lib/base/service/timezone.service.ts`): `effectiveTimeZone = userTimeZone ?? siteTimeZone ?? browserTimeZone`;
   `getEffectiveTimeZoneSync()`, `effectiveTimeZone$`; user preference stored via UMS (`mode` `site|system|custom`; Profile → Time Zone page).
 - `AppDatePipe` (`appDate`, standalone, impure, `base/pipe/app-date.pipe.ts`): formats with `Intl.DateTimeFormat(timeZone = effective tz)`;
   formats `date | time | short | medium | long`; optional tz override arg. **It calls `new Date(value)`**, so zoneless strings are read as *browser-local* — fix by normalising first.

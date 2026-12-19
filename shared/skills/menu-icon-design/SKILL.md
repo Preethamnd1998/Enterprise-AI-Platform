@@ -33,8 +33,8 @@ the identifier**:
 
 | Where | URL built | Code (FDM, WAPP `front-desk`) |
 |---|---|---|
-| Menu and submenu items (every level) | `environment.iconPath + 'menu-icons/' + identifierCode + environment.iconType` | `src/app/base/service/access-rights.service.ts` (`getApplicationAccess`, `buildHierarchy`), rendered by `src/app/layout/app.menuitem.component.ts` as `<img [src]="item.img">` |
-| Application (launcher and top bar) | `environment.iconPath + 'applications/' + identifierCode + environment.iconType` | `src/app/layout/app.topbar.component.ts`, `src/app/base/components/home/home.component.ts` |
+| Menu and submenu items (every level) | `environment.iconPath + 'menu-icons/' + identifierCode + environment.iconType` | core-ui-lib `src/lib/base/service/access-rights.service.ts` (`getApplicationAccess`, `buildHierarchy`), rendered by core-ui-lib `src/lib/layout/app.menuitem.component.ts` as `<img [src]="item.img">` |
+| Application (launcher and top bar) | `environment.iconPath + 'applications/' + identifierCode + environment.iconType` | core-ui-lib `src/lib/layout/app.topbar.component.ts`, lifetrenz-core `src/app/base/components/home/home.component.ts` |
 | Fallback when the file 404s | `applications/SETTINGS.svg` (the gear) | `onImgError` in the same components |
 
 - `iconType` is `.svg` in every environment; `iconPath` is the shared assets host (`.../lt-assets/` in dev, `''` in prod

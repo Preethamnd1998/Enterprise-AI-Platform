@@ -2,7 +2,7 @@
 
 Every value below is taken verbatim from
 `ccc-help.component.html/.scss` and `clinical-component-config.component.ts`
-(`novel/his-ehr/ui/ui-library/settings`, `development`).
+(`novel/his-ehr/ui/settings`, `src/app/settings/module/clinical-component-config/`, `development`).
 
 ## Contents
 

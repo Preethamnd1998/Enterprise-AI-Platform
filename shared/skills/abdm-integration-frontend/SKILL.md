@@ -28,14 +28,14 @@ This skill governs every Angular surface that:
 - Provides HPR / HFR self-service or assisted registration.
 - Embeds the ABHA QR scanner (camera) for verification or scan-and-share.
 
-These surfaces live under `lifetrenz-core/src/app/abdm/` (to be created as a feature module — do NOT scatter them across `patient/`, `appointment/`, etc.). One feature module → many lazy-loaded sub-routes.
+These surfaces live under `<shell-app>/src/app/abdm/` in the shell app that hosts them (agree the app with its module owner; lifetrenz-core is now only the login and launcher app and hosts no modules) (to be created as a feature module — do NOT scatter them across `patient/`, `appointment/`, etc.). One feature module → many lazy-loaded sub-routes.
 
 ---
 
 ## SECTION 2 — FEATURE MODULE LAYOUT
 
 ```
-lifetrenz-core/src/app/abdm/
+<shell-app>/src/app/abdm/
 ├── abdm-routing.module.ts                 // lazy-load child routes
 ├── abdm.module.ts                         // declares shared ABDM components, providers
 ├── shared/
@@ -329,7 +329,7 @@ Before writing or modifying any ABDM Angular code:
 
 1. Read the relevant milestone section of this skill.
 2. Inspect the corresponding backend controller and DTOs in `abdm-integration-service` — these define the contract.
-3. Check `lifetrenz-core/src/app/abdm/` for any existing component you can extend before creating a new one.
+3. Check `<shell-app>/src/app/abdm/` (search every `ui/<app>` shell) for any existing component you can extend before creating a new one.
 4. Sketch the wizard's state diagram on paper or in the PR description.
 5. Author in this order: model types → `AbdmApiService` method → store → page → child components → tests.
 6. Ensure i18n keys are added for **all** strings (en + hi minimum).

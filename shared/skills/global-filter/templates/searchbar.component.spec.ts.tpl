@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { TranslateModule } from "@ngx-translate/core";
 import { FilterComponentType } from "@patient-lib/lib/data/model/filter-component-type";
-import { SearchMenuService } from "src/app/layout/service/search-menu.service";
+import { SearchMenuService } from "@lifetrenz/core-ui-lib";
 import { Searchbar__Feature__Component } from "./searchbar-__feature__.component";
 import { __Feature__FilterService } from "__LIB_ALIAS__/lib/service/__feature__-filter.service";
 // provide stubs for AppData, UserData, ConponentSearchService per the library's existing specs
