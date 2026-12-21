@@ -18,10 +18,18 @@ Record one line of evidence per dimension. Then apply caps, then the verdict ban
 Command mapping: Problem Understanding = (D1+D2)/27, Code Understanding = (D3+D4)/25,
 Test Plan = D7/15, Confidence = (D5+D6+D8)/33, each rescaled to 0-100. Report both views.
 
+## Contents
+
+- [Anchors (full / mid / zero)](#anchors-full--mid--zero)
+- [Hard caps (apply after summing; lowest cap wins)](#hard-caps-apply-after-summing-lowest-cap-wins)
+- [Verdict bands](#verdict-bands)
+- [Reviewer calibration](#reviewer-calibration)
+
 ## Anchors (full / mid / zero)
 
 **D1 Requirement fit (12)**: 12 = every reported symptom and acceptance criterion traced to a
-plan item, latest journal comments honoured, nothing extra. 6 = most covered; one symptom or
+plan item, ticket-stated values kept (PR-28) and "check first" lines planned (PR-29), latest
+journal comments honoured, nothing extra. 6 = most covered; one symptom or
 comment missed, or mild scope creep. 0 = plan solves a different problem than the ticket.
 
 **D2 RCA (15)**: 15 = cause proven with evidence (code path, log line, data shape, repro),
@@ -75,6 +83,11 @@ unverifiable claims. 0 = ticked checklists and confidence numbers with nothing b
 | Change Map rows that do not match the target branch (wrong file/lines) | D3 ≤ 8 for that share of rows; ≥ half wrong → D3 ≤ 4 |
 | No self-testing plan (UI Jasmine+Karma / BE JUnit+Mockito / API as applicable) | D7 ≤ 8, total ≤ 79 |
 | Bug-fix plan has no failing-first test | D7 ≤ 10 |
+| A number or constraint stated in the ticket is changed or dropped with no evidence and no owner sign-off (PR-28) | D1 ≤ 6, total ≤ 79 |
+| A ticket "check/verify X" line has no plan item and no recorded result (PR-29) | total ≤ 79 |
+| Readers of the changed data or protocol behaviour not listed (PR-30) | D5 ≤ 9 |
+| DevOps, backfill, Flyway-collision or deploy-order steps missing for a change that needs them (PR-31) | D5 ≤ 9 |
+| Module skips tests and the plan does not run them, or existing tests of the old behaviour are not listed (PR-32) | D7 ≤ 10 |
 | Post-implementation review: no Self-Test Evidence block | D8 ≤ 2, status UNVERIFIED |
 | HIGH/CRITICAL risk | verdict can be at most "Approve pending §9 human gate" |
 

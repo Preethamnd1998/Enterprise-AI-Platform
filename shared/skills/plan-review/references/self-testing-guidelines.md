@@ -23,6 +23,11 @@ how-to lives in `shared/standards/testing/` (start at `README.md`; machine rules
 5. **Test through the changed seam**, at the lowest level that proves the behaviour; add a
    higher-level test only for what lower levels cannot show (wiring, serialization, auth).
 6. **Do not paste patient data** into tests, fixtures or evidence. Use synthetic data.
+7. **Check that tests really run.** Some poms skip tests (`skipTests`, `maven.test.skip`).
+   Run with them enabled, read the surefire reports, and compare the full suite with the
+   parent branch: a failure the parent also has is not yours, a new one is.
+8. **Update the tests of the old behaviour.** List existing tests that assert the values or
+   behaviour you change (timeouts, caps, formats) and change them in the same commit.
 7. **Run on every branch the plan targets** (development, V2-QA, others per the plan's branch
    matrix) or state which you could not.
 
@@ -76,6 +81,8 @@ BE:  mvn test -pl <module> → <N>/<N>;  mvn verify → <N>/<N> or NOT RUN (<why
 API: <METHOD path> → <status> (happy), <status> (negative), <status> (unauthorised)
 DB/Kafka: <check and counts only, no PHI>
 Regression: <consumers/areas run> → <result>
+Suite vs parent: <N> failures on <parent ref>, <N> on this branch, new: <list or none>
+Acceptance: <each criterion> → measured | calculated | not run
 Coverage of changed lines: <%> (uncovered: <file:line ranges + reason>)
 Not run / UNVERIFIED: <list>
 ```

@@ -36,6 +36,11 @@ controlled cherry-picks; later hops are full releases.
    state when the GitLab MCP is available.
 6. Note drift: lines/paths in the plan that match no branch (plan written against another
    checkout) → D3 deduction.
+7. Flyway/Mongock: list the highest migration version on each target branch
+   (`git ls-tree <ref> <db/migration path>`). A new version that collides with or sits below
+   versions already on another branch needs a renumbering plan and a deploy-order note.
+8. State whether the change also needs a development MR, or a follow-up MR on development
+   when development already holds the code.
 
 ## Output (table in the report)
 

@@ -2,6 +2,19 @@
 
 Each rule: what to check → dimension it hits. Cite the rule id in findings.
 
+## Contents
+
+- [Evidence and honesty](#evidence-and-honesty)
+- [Requirement and scope](#requirement-and-scope)
+- [RCA](#rca)
+- [Code and branches](#code-and-branches)
+- [Blast radius](#blast-radius)
+- [Design](#design)
+- [Tests](#tests)
+- [Change Map and self-testing](#change-map-and-self-testing)
+- [Conduct](#conduct)
+- [Junior-engineer red flags (each usually hides a rule above)](#junior-engineer-red-flags-each-usually-hides-a-rule-above)
+
 ## Evidence and honesty
 - **PR-01** Every claim needs a citation (`repo@ref:path:line`, query, journal id). Uncited
   claim = UNVERIFIED, not "probably right". (D3, D8)
@@ -17,7 +30,15 @@ Each rule: what to check → dimension it hits. Cite the rule id in findings.
 - **PR-06** Unrequested work (new features, refactors, perf changes) is scope creep: split
   into its own ticket, do not bundle. (D1, D6; contract CR-03)
 - **PR-07** Open business decisions (allowed types, roles) are listed for the BA, not
-  decided silently by the author. (D1)
+  decided silently by the author. A deferral ("waits for sign-off") must not remove a
+  safeguard: if the ticket gave a limit, ship an interim limit or keep the old one. (D1)
+- **PR-28** Ticket fidelity: copy every number and constraint in the ticket's Change, How,
+  Risk and Acceptance (caps, timeouts, sizes, thresholds, ranges) into a table with the
+  plan's value beside it. A different value needs evidence (data, a measurement) and a named
+  owner's sign-off; otherwise the ticket value stands. (D1, D6)
+- **PR-29** Every "check X first", "verify Y" or "keep Z" line in the ticket becomes a plan
+  step and a test with a recorded result. A line with no plan item is a missed requirement.
+  (D1, D7)
 
 ## RCA
 - **PR-08** No fix without a proven mechanism: reproduce or trace it. (D2)
@@ -44,6 +65,15 @@ Each rule: what to check → dimension it hits. Cite the rule id in findings.
   pointer bumps, rebuild/redeploy list. (D5)
 - **PR-18** Assign §9 risk class with reasons; HIGH/CRITICAL goes to the human gate. (D5)
 - **PR-19** Rollback and data compatibility stated (can old code read new data?). (D5)
+- **PR-30** Reader impact: list who reads the stored or returned data (screens, history and
+  audit views, Feign clients, reports, exports, consumers) and what a cap, format or field
+  change does to each. Also list protocol behaviour the change can alter (status codes,
+  headers, Range/206, content type, streaming vs buffered) with a before/after parity test.
+  (D5, D7)
+- **PR-31** Release runbook with an owner per step: DevOps scripts (indexes, consumer-group
+  offsets, env values), backfills and their order against the deploy, Flyway version
+  collisions between V2-QA and development, BE and UI release together or apart, and a
+  deploy-note line for each. A step that exists only in the author's head is missing. (D5)
 
 ## Design
 - **PR-20** Minimal and framework-correct: check lifecycle and change-detection effects,
@@ -69,6 +99,11 @@ Each rule: what to check → dimension it hits. Cite the rule id in findings.
 - **PR-27** After implementation, require the Self-Test Evidence block: commands, counts,
   red→green proof, skipped/not-run list. No `xit`/`fit`/`@Disabled`/`.only` left; tests not
   weakened to pass; changed lines covered or explained. (D7, D8)
+
+- **PR-32** Test baseline: check whether the module's pom skips tests (`skipTests`,
+  `maven.test.skip`) and plan to run with them enabled; list the existing tests that assert
+  the old behaviour (timeouts, caps, formats) and update them in the same change. Report the
+  full suite against the parent branch and count only new failures. (D7, D8)
 
 ## Conduct
 - **PR-24** Read-only: no fetch, push, status changes or Redmine posts unless asked; no

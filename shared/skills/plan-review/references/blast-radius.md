@@ -22,7 +22,11 @@ to a scoped `grep` only when the graph is unavailable or UNRESOLVED.
 | Permissions / auth | New or changed permission checks; read-only gates; roles | grep permission constants |
 | Audit / notifications / print / reports | Does the change touch audit trail, print templates, notifications, reports? | related skills (audit-skill, notification-link-skill) |
 | Config / feature flags / per-customer | Customer-specific templates, settings, env differences (Medvista vs Aster) | settings tables, environments.md |
+| Readers of changed data | Which screens, history/audit views, Feign clients, reports and exports read what the change stores or returns? What does a cap, format or field change do to each? | `saga`, `trace_usages`, grep the field |
+| Protocol parity | Status codes, headers, Range/206, content type, streaming vs buffered: same before and after? | before/after request test |
+| Existing tests of the old behaviour | Which tests assert the values or behaviour being changed? | grep the constant and the config key in `src/test` |
 | Release path | Which branches, in what order, cherry-pick vs full release; which apps rebuild/redeploy | `branch-matrix.md` |
+| Release runbook | DevOps scripts (indexes, offsets, env values), backfill order against deploy, Flyway collisions, BE and UI together? One owner per step | ticket, `branch-matrix.md`, `ls db/migration` per branch |
 | Data already in the wild | Existing records that the change will mis-read or orphan | DB counts |
 | Rollback | Can it be reverted alone? Data written by the new code readable by the old? | reasoning + evidence |
 
